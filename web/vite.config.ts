@@ -105,9 +105,10 @@ export default defineConfig({
     AutoImport({
       resolvers: [
         ElementPlusResolver(),
-        // Auto import icon components
+        // Auto import icon components（Lucide 是唯一的图标来源）
         IconsResolver({
-          prefix: 'Icon'
+          prefix: 'Icon',
+          enabledCollections: ['lucide']
         })
       ]
     }),
@@ -116,9 +117,9 @@ export default defineConfig({
         ElementPlusResolver({
           importStyle: 'sass'
         }),
-        // Auto register icon components
+        // 模板里统一写 <i-lucide-xxx />，构建时自动导入，不需要 import
         IconsResolver({
-          enabledCollections: ['ep']
+          enabledCollections: ['lucide']
         })
       ]
     }),
@@ -191,6 +192,9 @@ export default defineConfig({
     }
   },
   build: {
+    // 这台构建机内存很小（4G），算 gzip 体积会在收尾阶段 OOM。
+    // 这个选项只影响构建日志里那行「gzip: xxx kB」，关掉不影响产物。
+    reportCompressedSize: false,
     rollupOptions: {
       output: {
         assetFileNames: '[ext]/[name]-[hash].[ext]',

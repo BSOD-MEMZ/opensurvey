@@ -6,7 +6,7 @@
   "scripts": {
     "serve": "npm run dev",
     "dev": "vite --open",
-    "build": "run-p type-check \"build-only {@}\" --",
+    "build": "npm run type-check && npm run build-only",
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build --force",
@@ -39,7 +39,7 @@
     "yup": "^1.4.0"
   },
   "devDependencies": {
-    "@iconify-json/ep": "^1.1.15",
+    "@iconify-json/lucide": "^1.2.159",
     "@rushstack/eslint-patch": "^1.10.2",
     "@tsconfig/node20": "^20.1.2",
     "@types/fs-extra": "^11.0.4",
