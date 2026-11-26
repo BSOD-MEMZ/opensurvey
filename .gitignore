@@ -1,48 +1,57 @@
-.DS_Store
-node_modules
-dist
-
+# ---- 依赖与构建产物 ----
+node_modules/
+dist/
+lib/
 package-lock.json
+yarn.lock
+.yarn/
+.expo/
 
-# local env files
+# ---- 本地数据与运行产物 ----
+# 本地 MongoDB 数据目录（.devdata/mongo，约 300 MB），绝对不要提交
+.devdata/
+# DSH 等本地工具的工作目录
+.dsh/
+userUpload/
+exportfile/
+.workbuddy/
+server/logs/
+server/public/userUpload/
+server/public/exportfile/
+
+# ---- 测试与构建缓存 ----
+coverage/
+.vite/
+.eslintcache
+*.tsbuildinfo
+components.d.ts
+
+# ---- 环境变量 ----
+# 注意：server/.env、.env.development、.env.production 已被历史提交跟踪，
+# 在这里加规则**不会**让它们脱离版本控制（要 git rm --cached 才行）。
+# 新的本地覆盖请写 .env.local，它不入库；模板改动请走 .env.example。
 .env.local
 .env.*.local
 
-# Log files
+# ---- 日志 ----
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-
-# Editor directories and files
-.idea
-.vscode
+# ---- 编辑器与系统 ----
+.DS_Store
+.idea/
+.vscode/
+.history/
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
 
-.history
-
-components.d.ts
-
-# 默认的上传文件夹
-userUpload
-exportfile
-yarn.lock
-.yarn
-lib
-.expo
-
-# 本地运行产物 / 工作区数据
-.workbuddy/
-server/logs/
-server/public/userUpload/
-server/public/exportfile/
-
-# Python 缓存与品牌资源渲染中间产物
+# ---- Python 缓存与品牌资源渲染中间产物 ----
 __pycache__/
 *.pyc
 docs/brand/out/
