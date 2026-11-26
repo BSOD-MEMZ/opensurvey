@@ -72,7 +72,23 @@
           @keyup.enter="reload(1)"
         />
         <el-checkbox v-model="onlySuspicious" @change="reload(1)">只看可疑答卷</el-checkbox>
+        <el-select v-model="validFilter" class="valid-filter" @change="reload(1)">
+          <el-option label="全部答卷" value="all" />
+          <el-option label="仅有效" value="valid" />
+          <el-option label="仅无效" value="invalid" />
+        </el-select>
         <el-button @click="reload(1)">刷新</el-button>
+      </div>
+
+      <div class="toolbar__row toolbar__row--actions">
+        <span class="toolbar__label">数据清洗</span>
+        <el-button size="small" @click="handleMarkSuspicious">
+          一键标记可疑答卷为无效
+        </el-button>
+        <el-button v-if="hasScore" size="small" @click="openLeaderboard">考试排行榜</el-button>
+        <span class="toolbar__hint">
+          标记不删除数据，统计与导出默认排除，可随时恢复
+        </span>
       </div>
 
       <div v-if="filters.length" class="toolbar__row toolbar__row--tags">
@@ -93,6 +109,10 @@
     <!-- 批量操作条 -->
     <div v-if="selectedIds.length" class="batch-bar">
       <span>已选 <b>{{ selectedIds.length }}</b> 份答卷</span>
+      <el-button type="warning" size="small" @click="handleBatchMark(true)">
+        标记无效
+      </el-button>
+      <el-button size="small" @click="handleBatchMark(false)">恢复有效</el-button>
       <el-button type="danger" size="small" @click="handleBatchDelete">批量删除</el-button>
       <el-button size="small" @click="clearSelection">取消选择</el-button>
     </div>
@@ -157,9 +177,26 @@
             <span v-if="!row.flags.length" class="muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="130" fixed="right">
+        <el-table-column label="有效性" width="110">
+          <template #default="{ row }">
+            <el-tag v-if="row.isInvalid" type="danger" effect="light" size="small">已判无效</el-tag>
+            <el-tag v-else type="success" effect="light" size="small">有效</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="230" fixed="right">
           <template #default="{ row }">
             <el-button link type="primary" @click="openDetail(row)">查看</el-button>
+            <el-button link type="primary" @click="exportWord(row)">Word</el-button>
+            <el-button v-if="row.score !== null" link type="primary" @click="openReport(row)">
+              成绩单
+            </el-button>
+            <el-button
+              link
+              :type="row.isInvalid ? 'success' : 'warning'"
+              @click="toggleInvalid(row)"
+            >
+              {{ row.isInvalid ? '恢复' : '判无效' }}
+            </el-button>
             <el-button link type="danger" @click="handleDelete(row)">删除</el-button>
           </template>
         </el-table-column>
@@ -175,6 +212,97 @@
       />
     </template>
     <EmptyIndex v-else :data="emptyConfig" />
+
+    <!-- 考试排行榜（P1-4） -->
+    <el-dialog v-model="leaderboardVisible" title="考试排行榜" width="620px">
+      <div v-if="leaderboard" class="leaderboard">
+        <div class="leaderboard__summary">
+          <span>参与 <b>{{ leaderboard.total }}</b> 份</span>
+          <span>平均 <b>{{ leaderboard.average }}</b> 分</span>
+          <span>最高 <b>{{ leaderboard.max }}</b> 分</span>
+          <span>最低 <b>{{ leaderboard.min }}</b> 分</span>
+        </div>
+        <el-table :data="leaderboard.list" max-height="420" empty-text="暂无成绩">
+          <el-table-column label="名次" width="72">
+            <template #default="{ row }">{{ row.rank ?? '—' }}</template>
+          </el-table-column>
+          <el-table-column label="得分" width="90">
+            <template #default="{ row }">
+              <b class="leaderboard__score">{{ row.score }}</b>
+            </template>
+          </el-table-column>
+          <el-table-column label="用时" width="100">
+            <template #default="{ row }">{{ row.diffTime }}s</template>
+          </el-table-column>
+          <el-table-column label="提交时间" min-width="160">
+            <template #default="{ row }">{{ formatTime(row.createdAt) }}</template>
+          </el-table-column>
+        </el-table>
+        <p class="leaderboard__tip">
+          同分按用时升序排名；并列名次显示为「—」
+        </p>
+      </div>
+    </el-dialog>
+
+    <!-- 成绩单（P1-4）：可以发给考生的那版 -->
+    <el-dialog v-model="reportVisible" title="成绩单" width="720px" top="6vh">
+      <div v-if="report" class="report">
+        <div class="report__head">
+          <h3 class="report__title">{{ report.surveyTitle }}</h3>
+          <div class="report__score">
+            <span class="report__score-value">{{ report.score }}</span>
+            <span class="report__score-total">/ {{ report.fullScore }}</span>
+          </div>
+          <div class="report__verdict">
+            <el-tag v-if="report.passed === true" type="success" effect="dark">通过</el-tag>
+            <el-tag v-else-if="report.passed === false" type="danger" effect="dark">未通过</el-tag>
+            <el-tag v-else type="info" effect="plain">未设及格线</el-tag>
+            <span class="report__meta">
+              答对 {{ report.correctCount }} / {{ report.gradedCount }} 题 · 正确率
+              {{ report.accuracy }}%
+              <template v-if="report.passScore > 0"> · 及格线 {{ report.passScore }} 分</template>
+            </span>
+          </div>
+          <div class="report__sub">
+            答卷编号 {{ report.responseId }} · 提交于 {{ formatTime(report.submittedAt) }} ·
+            用时 {{ report.durationSeconds }} 秒
+          </div>
+        </div>
+
+        <div class="report__list">
+          <div
+            v-for="(item, index) in report.questions"
+            :key="item.field"
+            class="report-item"
+            :class="{ 'is-wrong': !item.correct }"
+          >
+            <div class="report-item__head">
+              <span class="report-item__mark">{{ item.correct ? '✓' : '✗' }}</span>
+              <span class="report-item__index">{{ index + 1 }}.</span>
+              <span class="report-item__title" v-html="cleanTitle(item.title)"></span>
+              <span class="report-item__score">{{ item.score }} / {{ item.fullScore }}</span>
+            </div>
+            <div class="report-item__answers">
+              <div class="report-item__row">
+                <span class="report-item__label">你的答案</span>
+                <span class="report-item__value">{{ item.gotText || '（未作答）' }}</span>
+              </div>
+              <div v-if="!item.correct" class="report-item__row">
+                <span class="report-item__label">正确答案</span>
+                <span class="report-item__value report-item__value--right">
+                  {{ item.answerText || '—' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <template #footer>
+        <el-button @click="reportVisible = false">关闭</el-button>
+        <el-button type="primary" @click="printReport">打印 / 另存为 PDF</el-button>
+        <el-button @click="exportReportWord">导出 Word</el-button>
+      </template>
+    </el-dialog>
 
     <!-- 详情 -->
     <el-dialog v-model="detailVisible" title="答卷详情" width="720px" top="6vh">
@@ -245,6 +373,14 @@ import {
   getResponseList,
   getResponseOverview
 } from '@/management/api/analysis'
+import {
+  markResponsesInvalid,
+  markResponsesValid,
+  markSuspiciousInvalid,
+  downloadResponseWord,
+  getLeaderboard,
+  getExamReport
+} from '@/management/api/responseManage'
 
 const route = useRoute()
 const surveyId = route.params.id
@@ -263,6 +399,8 @@ const state = reactive({
   pageSize: 10,
   keyword: '',
   onlySuspicious: false,
+  // 有效性筛选：all 全部 / valid 仅有效 / invalid 仅无效
+  validFilter: 'all',
   filters: [],
   overview: {
     total: 0,
@@ -280,6 +418,7 @@ const {
   pageSize,
   keyword,
   onlySuspicious,
+  validFilter,
   filters,
   overview,
   questions
@@ -416,6 +555,11 @@ async function reload(page = state.currentPage) {
       pageSize: state.pageSize,
       onlySuspicious: state.onlySuspicious
     }
+    if (state.validFilter === 'valid') {
+      params.onlyValid = true
+    } else if (state.validFilter === 'invalid') {
+      params.onlyInvalid = true
+    }
     if (state.keyword) {
       params.keyword = state.keyword
     }
@@ -486,6 +630,222 @@ async function handleBatchDelete() {
   }
 }
 
+/** 批量标记无效 / 恢复有效 */
+async function handleBatchMark(invalid) {
+  const ids = [...selectedIds.value]
+  if (!ids.length) {
+    return
+  }
+  let reason = ''
+  if (invalid) {
+    try {
+      const result = await ElMessageBox.prompt(
+        `将把选中的 ${ids.length} 份答卷标记为无效（不删除数据，统计与导出默认排除）。`,
+        '标记无效',
+        {
+          type: 'warning',
+          confirmButtonText: '确定标记',
+          cancelButtonText: '取消',
+          inputPlaceholder: '原因（可选），例如：用时过短 / 规律作答',
+          inputValue: ''
+        }
+      )
+      reason = result?.value || ''
+    } catch {
+      return
+    }
+  } else {
+    try {
+      await ElMessageBox.confirm(`恢复选中的 ${ids.length} 份答卷为有效？`, '恢复有效', {
+        type: 'info',
+        confirmButtonText: '确定恢复',
+        cancelButtonText: '取消'
+      })
+    } catch {
+      return
+    }
+  }
+
+  try {
+    const res = invalid
+      ? await markResponsesInvalid({ surveyId, ids, reason })
+      : await markResponsesValid({ surveyId, ids })
+    if (res?.code === 200) {
+      ElMessage.success(`已${invalid ? '标记' : '恢复'} ${res.data?.updated ?? 0} 份`)
+      clearSelection()
+      await Promise.all([reload(state.currentPage), loadOverview()])
+    } else {
+      ElMessage.error(res?.errmsg || '操作失败')
+    }
+  } catch (e) {
+    ElMessage.error('操作失败')
+  }
+}
+
+/** 单行快速切换有效性 */
+async function toggleInvalid(row) {
+  await handleBatchMarkFor([row.id], !row.isInvalid)
+}
+
+async function handleBatchMarkFor(ids, invalid) {
+  try {
+    const res = invalid
+      ? await markResponsesInvalid({ surveyId, ids, reason: '人工判无效' })
+      : await markResponsesValid({ surveyId, ids })
+    if (res?.code === 200) {
+      ElMessage.success(invalid ? '已标记无效' : '已恢复有效')
+      await Promise.all([reload(state.currentPage), loadOverview()])
+    } else {
+      ElMessage.error(res?.errmsg || '操作失败')
+    }
+  } catch (e) {
+    ElMessage.error('操作失败')
+  }
+}
+
+/** 一键把自动检测命中的可疑答卷标为无效 */
+async function handleMarkSuspicious() {
+  try {
+    await ElMessageBox.confirm(
+      '将把所有命中质量检测（用时过短 / 直线作答 / 规律作答 / 逻辑矛盾）且尚未标记的答卷标为无效。标记可撤销。',
+      '一键标记可疑答卷',
+      { type: 'warning', confirmButtonText: '开始标记', cancelButtonText: '取消' }
+    )
+  } catch {
+    return
+  }
+  try {
+    const res = await markSuspiciousInvalid({ surveyId })
+    if (res?.code === 200) {
+      ElMessage.success(`已标记 ${res.data?.updated ?? 0} 份`)
+      await Promise.all([reload(1), loadOverview()])
+    } else {
+      ElMessage.error(res?.errmsg || '操作失败')
+    }
+  } catch (e) {
+    ElMessage.error('操作失败')
+  }
+}
+
+/** 单份答卷导出 Word */
+async function exportWord(row) {
+  try {
+    const blob = await downloadResponseWord({ surveyId, id: row.id })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `答卷-${row.id}.docx`
+    a.click()
+    URL.revokeObjectURL(url)
+  } catch (e) {
+    ElMessage.error('导出失败')
+  }
+}
+
+/* ---------- 考试排行榜 ---------- */
+const leaderboardVisible = ref(false)
+const leaderboard = ref(null)
+
+async function openLeaderboard() {
+  leaderboardVisible.value = true
+  try {
+    const res = await getLeaderboard({ surveyId, limit: 50 })
+    if (res.code === 200) {
+      leaderboard.value = res.data
+    } else {
+      ElMessage.error(res?.errmsg || '获取排行榜失败')
+    }
+  } catch (e) {
+    ElMessage.error('获取排行榜失败')
+  }
+}
+
+/* ---------- 考试成绩单 ---------- */
+const reportVisible = ref(false)
+const report = ref(null)
+
+async function openReport(row) {
+  reportVisible.value = true
+  report.value = null
+  try {
+    const res = await getExamReport({ surveyId, id: row.id })
+    if (res.code === 200) {
+      report.value = res.data
+    } else {
+      ElMessage.error(res?.errmsg || '获取成绩单失败')
+    }
+  } catch (e) {
+    ElMessage.error('获取成绩单失败')
+  }
+}
+
+/** 打印：借用浏览器打印，用户可以直接「另存为 PDF」 */
+function printReport() {
+  if (!report.value) {
+    return
+  }
+  const win = window.open('', '_blank', 'width=900,height=700')
+  if (!win) {
+    ElMessage.warning('浏览器拦截了新窗口，请允许弹窗后重试')
+    return
+  }
+  const rows = report.value.questions
+    .map(
+      (item, index) => `
+      <tr class="${item.correct ? '' : 'wrong'}">
+        <td>${index + 1}</td>
+        <td>${item.title}</td>
+        <td>${escapeHtml(item.gotText || '（未作答）')}</td>
+        <td>${item.correct ? '—' : escapeHtml(item.answerText || '—')}</td>
+        <td>${item.score} / ${item.fullScore}</td>
+      </tr>`
+    )
+    .join('')
+  win.document.write(`<!doctype html><html><head><meta charset="utf-8">
+    <title>成绩单 - ${escapeHtml(report.value.surveyTitle)}</title>
+    <style>
+      body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif; padding: 32px; color: #2c2f36; }
+      h1 { font-size: 20px; margin: 0 0 6px; }
+      .meta { color: #7c7f8a; font-size: 12px; margin-bottom: 18px; }
+      .score { font-size: 34px; font-weight: 800; color: #2fa596; }
+      .score small { font-size: 15px; color: #92949d; font-weight: 400; }
+      table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 16px; }
+      th, td { border: 1px solid #e3e6ec; padding: 8px 10px; text-align: left; vertical-align: top; }
+      th { background: #f7fdfc; }
+      tr.wrong td { background: #fff7f7; }
+      .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; }
+      .pass { background: #e6f8f4; color: #1f8a7d; }
+      .fail { background: #fdeaea; color: #c0392b; }
+    </style></head><body>
+      <h1>${escapeHtml(report.value.surveyTitle)}</h1>
+      <div class="meta">答卷编号 ${report.value.responseId} · 提交于 ${formatTime(report.value.submittedAt)} · 用时 ${report.value.durationSeconds} 秒</div>
+      <div class="score">${report.value.score} <small>/ ${report.value.fullScore} 分</small>
+        ${report.value.passed === true ? '<span class="tag pass">通过</span>' : report.value.passed === false ? '<span class="tag fail">未通过</span>' : ''}
+      </div>
+      <div class="meta">答对 ${report.value.correctCount} / ${report.value.gradedCount} 题 · 正确率 ${report.value.accuracy}%${report.value.passScore > 0 ? ` · 及格线 ${report.value.passScore} 分` : ''}</div>
+      <table>
+        <thead><tr><th style="width:44px">#</th><th>题目</th><th style="width:180px">你的答案</th><th style="width:180px">正确答案</th><th style="width:90px">得分</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </body></html>`)
+  win.document.close()
+  win.focus()
+  setTimeout(() => win.print(), 300)
+}
+
+function escapeHtml(text) {
+  return String(text || '').replace(/[&<>"']/g, (ch) => {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]
+  })
+}
+
+async function exportReportWord() {
+  if (!report.value) {
+    return
+  }
+  await exportWord({ id: report.value.responseId })
+}
+
 onMounted(async () => {
   await loadQuestions()
   await Promise.all([reload(1), loadOverview()])
@@ -510,7 +870,7 @@ onMounted(async () => {
 
   .stat-card {
     background: #fff;
-    border-radius: 8px;
+    border-radius: var(--sk-r-sm);
     padding: 16px 20px;
     box-shadow: 0 1px 3px rgb(68 68 102 / 8%);
 
@@ -544,7 +904,7 @@ onMounted(async () => {
 .toolbar {
   flex: none;
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   padding: 14px 20px 10px;
   box-shadow: 0 1px 3px rgb(68 68 102 / 8%);
 
@@ -559,6 +919,22 @@ onMounted(async () => {
       border-top: 1px dashed #e6e9f2;
       flex-wrap: wrap;
     }
+
+    &--actions {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e6e9f2;
+      flex-wrap: wrap;
+    }
+  }
+
+  &__hint {
+    font-size: 12px;
+    color: #92949d;
+  }
+
+  .valid-filter {
+    width: 120px;
   }
 
   &__label {
@@ -584,6 +960,165 @@ onMounted(async () => {
   }
 }
 
+/* 成绩单 */
+.report {
+  &__head {
+    padding: 16px 18px;
+    background: linear-gradient(135deg, #f2fdfb, #f7fbfd);
+    border: 1px solid #d9f2ee;
+    border-radius: var(--sk-r-lg);
+  }
+
+  &__title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+    color: #2c2f36;
+  }
+
+  &__score {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  &__score-value {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--sk-teal-deep, #2fa596);
+  }
+
+  &__score-total {
+    font-size: 14px;
+    color: #92949d;
+  }
+
+  &__verdict {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  &__meta {
+    font-size: 12px;
+    color: #5a5d68;
+  }
+
+  &__sub {
+    margin-top: 8px;
+    font-size: 12px;
+    color: #92949d;
+  }
+
+  &__list {
+    margin-top: 14px;
+    max-height: 46vh;
+    overflow-y: auto;
+  }
+}
+
+.report-item {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: #f9fdfc;
+  border: 1px solid #e6f2f0;
+  border-radius: var(--sk-r-sm);
+
+  &.is-wrong {
+    background: #fffafa;
+    border-color: #f6dede;
+  }
+
+  &__head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  &__mark {
+    font-weight: 700;
+    color: #2fa596;
+  }
+
+  &.is-wrong &__mark {
+    color: #d64545;
+  }
+
+  &__index {
+    color: #92949d;
+  }
+
+  &__title {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 600;
+    color: #2c2f36;
+  }
+
+  &__score {
+    font-size: 12px;
+    color: #5a5d68;
+    white-space: nowrap;
+  }
+
+  &__answers {
+    margin-top: 8px;
+    padding-left: 20px;
+  }
+
+  &__row {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  &__label {
+    flex: none;
+    width: 64px;
+    color: #92949d;
+  }
+
+  &__value {
+    color: #2c2f36;
+
+    &--right {
+      color: #1f8a7d;
+    }
+  }
+}
+
+.leaderboard {
+  &__summary {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #5a5d68;
+    background: #f7fdfc;
+    border: 1px solid #d9f2ee;
+    border-radius: var(--sk-r-sm);
+
+    b {
+      color: var(--sk-teal-deep, #2fa596);
+    }
+  }
+
+  &__score {
+    color: var(--sk-teal-deep, #2fa596);
+  }
+
+  &__tip {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: #92949d;
+  }
+}
+
 .batch-bar {
   flex: none;
   display: flex;
@@ -592,7 +1127,7 @@ onMounted(async () => {
   padding: 10px 20px;
   background: #eafcf9;
   border: 1px solid #b8ece4;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   font-size: 13px;
   color: #2fa596;
 }
@@ -604,7 +1139,7 @@ onMounted(async () => {
 .response-table {
   flex: none;
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   overflow: hidden;
 }
 
@@ -657,7 +1192,7 @@ onMounted(async () => {
 .exam-detail {
   margin-bottom: 12px;
   border: 1px solid #e6e9f2;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   overflow: hidden;
 
   &__head {
@@ -738,7 +1273,7 @@ onMounted(async () => {
 
   &__item {
     padding: 12px 14px;
-    border-radius: 8px;
+    border-radius: var(--sk-r-sm);
     background: #fafbfe;
     margin-bottom: 8px;
 
@@ -764,7 +1299,7 @@ onMounted(async () => {
       font-weight: 400;
       color: #92949d;
       background: #eef1f6;
-      border-radius: 3px;
+      border-radius: var(--sk-r-xs);
       padding: 0 5px;
       flex: none;
     }
