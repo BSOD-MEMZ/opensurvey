@@ -47,6 +47,20 @@ export interface TextRange {
   };
 }
 
+/**
+ * 选项随机模式
+ *   none  —— 不随机（默认）
+ *   all   —— 全部随机
+ *   tail  —— 随机，但末尾 N 项固定（配合 randomFixedTail）
+ *   group —— 分组随机：每 randomGroupSize 个一组，组内随机、组间顺序固定
+ */
+export enum RandomSortMode {
+  None = 'none',
+  All = 'all',
+  Tail = 'tail',
+  Group = 'group',
+}
+
 export interface DataItem {
   isRequired: boolean;
   showIndex: boolean;
@@ -57,7 +71,19 @@ export interface DataItem {
   field: string;
   title: string;
   placeholder: string;
+  /**
+   * 选项随机（旧字段，等价于 randomSortMode === 'all'）。
+   * 保留是为了兼容历史数据 —— 有 randomSort: true 的老问卷依然会随机。
+   */
   randomSort?: boolean;
+  /** 选项随机模式；优先级高于 randomSort */
+  randomSortMode?: RandomSortMode;
+  /** 末项固定：最后 N 个选项不参与随机（「其他」「以上都不是」这类） */
+  randomFixedTail?: number;
+  /** 分组随机：每 N 个选项分成一组，组内随机、组间不动 */
+  randomGroupSize?: number;
+  /** 题目随机：同一页内的题目顺序随机 */
+  randomQuestion?: boolean;
   checked: boolean;
   minNum: string;
   maxNum: string;
@@ -209,8 +235,34 @@ export interface BaseConf {
   examMode?: boolean;
   // 考试模式：及格分（用于成绩单提示，不影响判分）
   examPassScore?: number;
+  // 考试模式：交卷后是否展示成绩单（逐题对错 + 解析）
+  examShowResult?: boolean;
+  // 考试模式：排行榜开关与展示条数
+  examLeaderboard?: {
+    enable?: boolean;
+    limit?: number;
+    /** 只展示及格的人 */
+    onlyPassed?: boolean;
+  };
   // 是否允许同一人重复作答（默认 false：同一浏览器只能提交一次）
   repeatAnswer?: boolean;
+  /**
+   * 公开结果页：开启后任何人凭 token 可只读查看统计结果（不需要登录）。
+   * token 由服务端在开启时生成，重置即失效旧链接。
+   */
+  shareResult?: ShareResultConf;
+}
+
+export interface ShareResultConf {
+  enable?: boolean;
+  token?: string;
+  /** 访问密码（空 = 不需要） */
+  password?: string;
+  /** 是否展示答题者明细（默认 false，只出统计） */
+  allowDetail?: boolean;
+  openAt?: string;
+  /** 作者自定义的展示标题 */
+  title?: string;
 }
 
 export interface SkinConf {

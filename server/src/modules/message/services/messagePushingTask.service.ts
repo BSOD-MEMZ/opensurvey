@@ -9,6 +9,7 @@ import { ObjectId } from 'mongodb';
 import { MESSAGE_PUSHING_TYPE } from 'src/enums/messagePushing';
 import { MessagePushingLogService } from './messagePushingLog.service';
 import { httpPost } from 'src/utils/request';
+import { createHmac } from 'crypto';
 
 @Injectable()
 export class MessagePushingTaskService {
@@ -153,6 +154,47 @@ export class MessagePushingTaskService {
     );
   }
 
+  /**
+   * 计算 HMAC-SHA256 签名。
+   *
+   * 签名对象是**序列化后的 JSON 字符串**（和实际发出去的 body 完全一致），
+   * 接收端拿到 raw body 后按同样方式算一遍比对即可。
+   */
+  private signPayload(payload: string, secret: string) {
+    return createHmac('sha256', secret).update(payload, 'utf8').digest('hex');
+  }
+
+  /** 单次推送（带签名） */
+  private async pushOnce({
+    task,
+    sendData,
+  }: {
+    task: MessagePushingTask;
+    sendData: any;
+  }) {
+    const payload = JSON.stringify(sendData);
+    const headers: Record<string, string> = {};
+    if (task.secret) {
+      headers['X-OpenSurvey-Signature'] = `sha256=${this.signPayload(payload, task.secret)}`;
+      headers['X-OpenSurvey-Timestamp'] = String(Date.now());
+      headers['X-OpenSurvey-Event'] =
+        task.triggerHook || MESSAGE_PUSHING_HOOK.RESPONSE_INSERTED;
+    }
+    // 传 payload 字符串而不是对象：避免 httpPost 里再 stringify 一次导致
+    // 「签名的字符串」和「发出去的字符串」不一致
+    return httpPost({
+      url: task.pushAddress,
+      body: JSON.parse(payload),
+      headers,
+    });
+  }
+
+  /**
+   * 推送一条答卷数据（带重试）。
+   *
+   * 重试策略：只在「网络异常」和「5xx」时重试，指数退避（0 / 1s / 3s）。
+   * 4xx 不重试 —— 那是接收端明确拒绝（地址错、鉴权失败），重试只会加重对方负担。
+   */
   async runResponseDataPush({ surveyId, sendData }) {
     try {
       // 数据推送
@@ -162,38 +204,54 @@ export class MessagePushingTaskService {
       });
 
       if (
-        Array.isArray(messagePushingTasks) &&
-        messagePushingTasks.length > 0
+        !Array.isArray(messagePushingTasks) ||
+        messagePushingTasks.length === 0
       ) {
-        for (const task of messagePushingTasks) {
-          switch (task.type) {
-            case MESSAGE_PUSHING_TYPE.HTTP: {
-              try {
-                const res = await httpPost({
-                  url: task.pushAddress,
-                  body: sendData,
-                });
-                await this.messagePushingLogService.createPushingLog({
-                  taskId: task._id.toString(),
-                  request: sendData,
-                  response: res,
-                  status: res.status,
-                });
-              } catch (error) {
-                await this.messagePushingLogService.createPushingLog({
-                  taskId: task._id.toString(),
-                  request: sendData,
-                  response: error.data || error.message,
-                  status: error.status || 500,
-                });
-              }
-              break;
+        return;
+      }
+
+      for (const task of messagePushingTasks) {
+        if (task.type !== MESSAGE_PUSHING_TYPE.HTTP) {
+          continue;
+        }
+        const maxRetry = Number.isFinite(task.retryCount)
+          ? Number(task.retryCount)
+          : 2;
+        const backoff = [0, 1000, 3000, 6000, 10000];
+
+        for (let attempt = 0; attempt <= maxRetry; attempt++) {
+          if (attempt > 0) {
+            await new Promise((resolve) =>
+              setTimeout(resolve, backoff[Math.min(attempt, backoff.length - 1)]),
+            );
+          }
+          try {
+            const res = await this.pushOnce({ task, sendData });
+            const ok = res.ok !== false && res.status < 400;
+            await this.messagePushingLogService.createPushingLog({
+              taskId: task._id.toString(),
+              request: sendData,
+              response: res.body ?? res,
+              status: res.status,
+            });
+            if (ok) {
+              break; // 成功，不再重试
             }
-            default:
-              break;
+            if (res.status && res.status < 500) {
+              break; // 4xx 不重试
+            }
+          } catch (error) {
+            await this.messagePushingLogService.createPushingLog({
+              taskId: task._id.toString(),
+              request: sendData,
+              response: { error: error.message, attempt: attempt + 1 },
+              status: error.status || 0,
+            });
           }
         }
       }
-    } catch (error) {}
+    } catch (error) {
+      // 推送是旁路能力，失败不能影响答卷入库
+    }
   }
 }

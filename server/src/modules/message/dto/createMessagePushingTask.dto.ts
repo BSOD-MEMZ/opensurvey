@@ -29,6 +29,16 @@ export class CreateMessagePushingTaskDto {
   })
   surveys?: string[];
 
+  @ApiProperty({
+    description:
+      '签名密钥（可选）。设置后推送会带 X-OpenSurvey-Signature 头，接收端可做 HMAC-SHA256 校验',
+    required: false,
+  })
+  secret?: string;
+
+  @ApiProperty({ description: '失败重试次数（不含首次），默认 2', required: false })
+  retryCount?: number;
+
   static validate(data) {
     return Joi.object({
       name: Joi.string().required(),
@@ -38,6 +48,8 @@ export class CreateMessagePushingTaskDto {
         .allow(null)
         .default(MESSAGE_PUSHING_HOOK.RESPONSE_INSERTED),
       surveys: Joi.array().items(Joi.string()).allow(null).default([]),
+      secret: Joi.string().allow(null, '').max(128).default(''),
+      retryCount: Joi.number().min(0).max(5).allow(null).default(2),
     }).validate(data);
   }
 }

@@ -21,6 +21,7 @@ export class SurveyResponseService {
     score,
     examDetail,
     respondentId = undefined,
+    optionOrder = undefined,
   }: {
     data: any;
     clientTime: any;
@@ -35,6 +36,8 @@ export class SurveyResponseService {
     examDetail?: any;
     /** 作答者标识（浏览器本地 uuid），用于「同一人只能填一次」 */
     respondentId?: string;
+    /** 选项随机的实际展示顺序 { field: [hash...] } */
+    optionOrder?: Record<string, string[]>;
   }) {
     const newSubmitData = this.surveyResponseRepository.create({
       surveyPath,
@@ -46,6 +49,8 @@ export class SurveyResponseService {
       optionTextAndId,
       channelId,
       ...(respondentId ? { respondentId } : {}),
+      // 选项随机的实际展示顺序：不记录就无法还原受访者看到的顺序
+      ...(optionOrder && Object.keys(optionOrder).length ? { optionOrder } : {}),
       // 考试模式下才有值；未开启考试模式时不写入这两个字段
       ...(typeof score === 'number' ? { score } : {}),
       ...(examDetail ? { examDetail } : {}),

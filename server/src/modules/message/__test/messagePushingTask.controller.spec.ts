@@ -98,6 +98,9 @@ describe('MessagePushingTaskController', () => {
 
       const result = await controller.create(req, createDto);
       expect(service.create).toHaveBeenCalledWith({
+        // Joi 会给签名密钥 / 重试次数补默认值（空密钥 = 不签名）
+        secret: '',
+        retryCount: 2,
         ...createDto,
         ownerId: req.user._id,
       });

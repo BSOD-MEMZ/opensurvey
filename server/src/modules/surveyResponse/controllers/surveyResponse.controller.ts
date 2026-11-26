@@ -117,6 +117,8 @@ export class SurveyResponseController {
       password: Joi.string().allow(null, ''),
       whitelist: Joi.string().allow(null, ''),
       respondentId: Joi.string().allow(null, '').max(64),
+      // 选项随机时记录的展示顺序：{ [field]: [optionHash, ...] }
+      optionOrder: Joi.object().allow(null),
     }).validate(reqBody, { allowUnknown: true });
 
     if (error) {
@@ -158,6 +160,7 @@ export class SurveyResponseController {
       whitelist: whitelistValue,
       data: formValues,
       respondentId,
+      optionOrder,
     } = params;
 
     // 查询schema
@@ -320,6 +323,8 @@ export class SurveyResponseController {
       optionTextAndId,
       channelId: params.channelId,
       ...(respondentId ? { respondentId } : {}),
+      // 选项随机的实际展示顺序（可复现性要求：不记录就无法还原数据）
+      ...(optionOrder && Object.keys(optionOrder).length ? { optionOrder } : {}),
       ...(examResult
         ? { score: examResult.score, examDetail: examResult.detail }
         : {}),

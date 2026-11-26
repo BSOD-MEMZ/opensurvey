@@ -16,6 +16,17 @@ export class MessagePushingTask extends BaseEntity {
   @Column()
   pushAddress: string; // 如果是http推送，则是http的链接
 
+  /**
+   * 签名密钥。设置后每次推送会带 X-OpenSurvey-Signature: sha256=<hex>，
+   * 接收端用同一密钥对 raw body 做 HMAC-SHA256 校验即可确认来源与完整性。
+   */
+  @Column({ nullable: true })
+  secret?: string;
+
+  /** 失败重试次数（不含首次），默认 2 */
+  @Column({ nullable: true })
+  retryCount?: number;
+
   @Column()
   triggerHook: MESSAGE_PUSHING_HOOK;
 
