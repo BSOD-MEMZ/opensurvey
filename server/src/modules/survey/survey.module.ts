@@ -7,6 +7,8 @@ import { LoggerProvider } from 'src/logger/logger.provider';
 import { SurveyResponseModule } from '../surveyResponse/surveyResponse.module';
 import { AuthModule } from '../auth/auth.module';
 import { FileModule } from '../file/file.module';
+import { AuditModule } from '../audit/audit.module';
+import { AIModule } from '../ai/ai.module';
 
 import { DataStatisticController } from './controllers/dataStatistic.controller';
 import { SurveyController } from './controllers/survey.controller';
@@ -18,6 +20,13 @@ import { SessionController } from './controllers/session.controller';
 import { SurveyGroupController } from './controllers/surveyGroup.controller';
 import { RecycleBinController } from './controllers/recycleBin.controller';
 import { SurveyResponseManageController } from './controllers/surveyResponseManage.controller';
+import { AuditLogController } from '../audit/controllers/auditLog.controller';
+import { CrossAnalysisController } from './controllers/crossAnalysis.controller';
+import { ShareResultController } from './controllers/shareResult.controller';
+import { PublicShareController } from './controllers/publicShare.controller';
+import { AIAnalysisController } from '../ai/controllers/aiAnalysis.controller';
+import { AIConfigController } from '../ai/controllers/aiConfig.controller';
+import { ResponseExportController } from './controllers/responseExport.controller';
 
 import { SurveyConf } from 'src/models/surveyConf.entity';
 import { SurveyHistory } from 'src/models/surveyHistory.entity';
@@ -36,6 +45,9 @@ import { SurveyMetaService } from './services/surveyMeta.service';
 import { ContentSecurityService } from './services/contentSecurity.service';
 import { CollaboratorService } from './services/collaborator.service';
 import { SurveyResponseManageService } from './services/surveyResponseManage.service';
+import { CrossAnalysisService } from './services/crossAnalysis.service';
+import { ShareResultService } from './services/shareResult.service';
+import { AIAnalysisService } from '../ai/services/aiAnalysis.service';
 
 import { Counter } from 'src/models/counter.entity';
 import { CounterService } from '../surveyResponse/services/counter.service';
@@ -44,6 +56,7 @@ import { DownloadTaskService } from './services/downloadTask.service';
 import { SessionService } from './services/session.service';
 import { SurveyGroupService } from './services/surveyGroup.service';
 import { Session } from 'src/models/session.entity';
+import { ShareResult } from 'src/models/shareResult.entity';
 
 @Module({
   imports: [
@@ -58,11 +71,16 @@ import { Session } from 'src/models/session.entity';
       DownloadTask,
       Session,
       SurveyGroup,
+      ShareResult,
     ]),
     ConfigModule,
     SurveyResponseModule,
     AuthModule,
     FileModule,
+    AuditModule,
+    // AI 能力要用 AIConfigService（Key 加密存储 + 调模型），
+    // 所以拿 AIModule 导出的服务；业务侧拼装放在本模块
+    AIModule,
   ],
   controllers: [
     DataStatisticController,
@@ -75,6 +93,13 @@ import { Session } from 'src/models/session.entity';
     SurveyGroupController,
     RecycleBinController,
     SurveyResponseManageController,
+    AuditLogController,
+    CrossAnalysisController,
+    ShareResultController,
+    PublicShareController,
+    ResponseExportController,
+    AIAnalysisController,
+    AIConfigController,
   ],
   providers: [
     DataStatisticService,
@@ -91,6 +116,9 @@ import { Session } from 'src/models/session.entity';
     SessionService,
     SurveyGroupService,
     SurveyResponseManageService,
+    CrossAnalysisService,
+    ShareResultService,
+    AIAnalysisService,
   ],
 })
 export class SurveyModule {}

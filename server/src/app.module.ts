@@ -42,7 +42,12 @@ import { PluginManager } from './securityPlugin/pluginManager';
 import { Logger } from './logger';
 import { Channel } from './models/channel.entity';
 import { ChannelModule } from './modules/channel/channel.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { AuditLog } from './models/auditLog.entity';
+import { ShareResult } from './models/shareResult.entity';
 import { AppManagerModule } from './modules/appManager/appManager.module';
+import { AIModule } from './modules/ai/ai.module';
+import { AIConfig } from './models/aiConfig.entity';
 
 @Module({
   imports: [
@@ -87,6 +92,9 @@ import { AppManagerModule } from './modules/appManager/appManager.module';
             DownloadTask,
             Session,
             Channel,
+            AuditLog,
+            ShareResult,
+            AIConfig,
           ],
         };
         if (authSource) {
@@ -115,6 +123,8 @@ import { AppManagerModule } from './modules/appManager/appManager.module';
     UpgradeModule,
     ChannelModule,
     AppManagerModule,
+    AuditModule,
+    AIModule,
   ],
   controllers: [],
   providers: [
