@@ -42,11 +42,27 @@ nginx/           Docker 镜像用的反代配置
 
 ## 3. 命令（本机实测过）
 
+**最快的起法：根目录 `dev.cmd`，一条命令拉起 Mongo + 后端 + 前端并打开浏览器。**
+
+```bash
+./dev.cmd              # 持久化 Mongo（数据在 .devdata/mongo，重启不丢）+ 后端 + 前端
+./dev.cmd -Memory      # 内存 Mongo（重启即清空），等价于后端的 npm run local
+./dev.cmd -ServerOnly  # 只起后端
+./dev.cmd -WebOnly     # 只起前端
+./dev.cmd -NoBrowser   # 不自动开浏览器
+./dev.cmd -Stop        # 停掉它起的所有进程
+```
+
+它会自动复用已经在跑的端口，缺 `node_modules` 会直接报错提示，不会静默失败。
+Mongo 用的是 `mongodb-memory-server` 缓存里的 mongod 二进制（本机没装 mongod，也不需要装）。
+
+手工分开起：
+
 ```bash
 # 后端 —— 日常开发用这个，会拉起内存版 MongoDB，不用装 mongo
 cd server && npm run local          # 日志里会打印随机 mongo 端口 + http://127.0.0.1:3000
 
-# 后端 —— 连真实 MongoDB
+# 后端 —— 连真实 MongoDB（dev.cmd 默认就是这条路，配合它起的 27017）
 cd server && npm run dev
 
 # 前端
@@ -135,13 +151,13 @@ web/src/materials/questions/common/config/basicConfig.js  默认属性
 
 - **`server/.env` 被纳入版本控制，里面是真实密钥**。不要提交对它的修改；新增配置项写进 `.env.example`，而不是 `.env`。注意：`.gitignore` 里加规则对**已跟踪**文件无效，要 `git rm --cached` 才行，别以为改了 ignore 就安全了。
 - `.devdata/`（本地 MongoDB 数据目录，约 300 MB）和 `.workbuddy/` 已经被 `.gitignore` 忽略，正常不会进版本库。
-- **工作区长期是脏的**：几十个已修改文件 + 六十来个未跟踪文件。做任何修改前先 `git status` 看清楚哪些是别人的在途改动，**不要 `git checkout .`，也不要 `git add -A`**。
+- **工作区保持干净**。历史上有一批改造堆在一起没提交（216 个文件），已经按模块拆成 20 个提交了。做任何修改前先 `git status`，**不要 `git checkout .`，也不要 `git add -A`**。
 
 ---
 
 ## 8. 提交：做完一个功能点就提交，**不要攒**
 
-这个仓库现在最大的问题就是"堆着不提交"：几十个已改文件和六十多个未跟踪文件摞在一起，AI 模块、审计、交叉分析、分享结果、导出一批功能互相依赖，已经拆不出干净的提交历史了。**别继续往上加。**
+这个仓库踩过的最大的坑就是"堆着不提交"：曾经有 216 个改动文件摞在工作区里，AI 模块、审计、交叉分析、分享结果、导出全缠在一起，已经拆不出干净的历史了（后来按模块补救成 20 个提交）。**别再来一次。**
 
 硬性要求：
 
