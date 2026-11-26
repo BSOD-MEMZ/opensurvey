@@ -30,21 +30,28 @@ export class DataStatisticService {
     pageNum,
     pageSize,
     responseSchema,
+    onlyValid = false,
   }: {
     surveyId: string;
     pageNum: number;
     pageSize: number;
     responseSchema: ResponseSchema;
+    /** 只取有效答卷（排除被标记无效的） */
+    onlyValid?: boolean;
   }) {
     const dataList = responseSchema?.code?.dataConf?.dataList || [];
     const listHead = getListHeadByDataList(dataList);
     const dataListMap = keyBy(dataList, 'field');
-    const where = {
+    const where: Record<string, any> = {
       pageId: surveyId,
       isDeleted: {
         $ne: true,
       },
     };
+    if (onlyValid) {
+      // 历史数据没有 isInvalid 字段，用 $ne 才能把「undefined」也算作有效
+      where.isInvalid = { $ne: true };
+    }
     const [surveyResponseList, total] =
       await this.surveyResponseRepository.findAndCount({
         where,
@@ -147,22 +154,27 @@ export class DataStatisticService {
   async aggregationStatisAll({
     surveyId,
     dataList,
+    onlyValid = false,
   }: {
     surveyId: string;
     dataList: DataItem[];
+    /** 只统计有效答卷（排除被标记无效的） */
+    onlyValid?: boolean;
   }) {
     if (!dataList.length) {
       return [];
     }
     const facet = buildFacet(dataList);
+    const matchStage: Record<string, any> = {
+      pageId: surveyId,
+      isDeleted: { $ne: true },
+    };
+    if (onlyValid) {
+      matchStage.isInvalid = { $ne: true };
+    }
     const aggregation = this.surveyResponseRepository.aggregate(
       [
-        {
-          $match: {
-            pageId: surveyId,
-            isDeleted: { $ne: true },
-          },
-        },
+        { $match: matchStage },
         { $facet: facet },
       ],
       { maxTimeMS: 30000, allowDiskUse: true },
