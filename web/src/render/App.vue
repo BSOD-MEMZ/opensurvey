@@ -25,8 +25,7 @@ watch(skinConf, (skinConfig) => {
 }, { immediate: true })
 </script>
 <style lang="scss">
-@import url('./styles/icon.scss');
-@import url('../materials/questions/common/css/icon.scss');
+@import url('../materials/questions/common/css/glyphs.scss');
 @import url('./styles/reset.scss');
 @import './styles/sekai.scss';
 
@@ -56,7 +55,7 @@ html {
     background: var(--primary-background);
   }
   #app {
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
   }
 }
 </style>

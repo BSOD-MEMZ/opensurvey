@@ -97,6 +97,8 @@ const normalizationRequestBody = () => {
     clientTime: Date.now(),
     // 服务端据此判断「同一人是否已经提交过」（作者没放开重复作答时生效）
     respondentId: getRespondentId(),
+    // 选项随机的实际展示顺序：不记录就无法还原受访者看到的顺序
+    optionOrder: questionStore.getOptionOrder?.() || {},
     ...whiteData.value
   }
 
@@ -201,7 +203,7 @@ const handleSubmit = () => {
     .content {
       flex: 1;
       background: rgba(255, 255, 255, var(--opacity));
-      border-radius: 8px 8px 0 0;
+      border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
       height: 100%;
     }
   }

@@ -4,6 +4,7 @@ import { set } from 'lodash-es'
 import { useSurveyStore } from '@/render/stores/survey'
 import { queryOptionCountInfo } from '@/render/api/survey'
 import { NORMAL_CHOICES, QUESTION_TYPE } from '@/common/typeEnum'
+import { applyOptionRandom } from '@/render/utils/optionRandom'
 
 // 投票进度逻辑聚合
 const useOptionCountMap = (questionData) => {
@@ -188,9 +189,15 @@ export const useQuestionStore = defineStore('question', () => {
     }
   }
 
+  /** 选项随机的实际展示顺序：{ field: [optionHash, ...] }，提交时随答卷上报 */
+  const optionOrder = ref({})
+
   const setQuestionData = (data) => {
+    // 在数据落地前先打乱需要随机的题，并记下实际顺序（不记录就无法复现）
+    optionOrder.value = applyOptionRandom(data)
     questionData.value = data
   }
+  const getOptionOrder = () => optionOrder.value
   const { voteMap, quotaMap, setVoteMap, initOptionCountInfo, updateVoteData } = useOptionCountMap(questionData)
 
   const changeSelectMoreData = (data) => {
@@ -253,6 +260,9 @@ export const useQuestionStore = defineStore('question', () => {
     showLogicHideFields,
     addShowLogicHideFields,
     removeShowLogicHideFields,
-    getQuestionIndexByField
+    getQuestionIndexByField,
+    // 选项随机的实际展示顺序（提交时上报）
+    optionOrder,
+    getOptionOrder
   }
 })

@@ -50,14 +50,14 @@ const { percent } = useProgressBar()
     flex-direction: column;
     align-items: center;
     background: #ffffff;
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
     width: 56px;
     height: 240px;
     .progress-inner-bar {
       height: 190px;
       width: 8px;
       background: #f2f4f7;
-      border-radius: 4px;
+      border-radius: var(--sk-r-xs);
       margin-top: 12px;
     }
     .percent-pc {
@@ -66,7 +66,7 @@ const { percent } = useProgressBar()
       margin-top: 8px;
     }
     .progress-inner-pc {
-      border-radius: 2px;
+      border-radius: var(--sk-r-xs);
       background-color: $primary-color;
     }
   }

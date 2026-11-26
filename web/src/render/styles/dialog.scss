@@ -23,7 +23,7 @@
   width: 6.3rem;
   background: #fff;
   padding: 0.56rem 0.44rem 0.4rem;
-  border-radius: 0.32rem;
+  border-radius: var(--sk-r-lg);
   box-shadow: 0 0 0.3rem rgba(68, 68, 102, 0.36);
 }
 
@@ -46,7 +46,7 @@
 .input-wrapper {
   padding: 1px 11px;
   background-color: #fff;
-  border-radius: 0.2rem;
+  border-radius: var(--sk-r);
   /* 无边框，改用光晕（同答题端输入框） */
   box-shadow: 0 0 0.16rem rgba(68, 68, 102, 0.32);
 }
@@ -70,7 +70,7 @@
 
 .btn {
   font-size: 0.26rem;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
   text-align: center;
   padding: 0.1rem 0;
   line-height: 0.5rem;

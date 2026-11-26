@@ -2,6 +2,13 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
   {
+    // 公开结果页：免登录，必须排在 /:surveyId 之前，
+    // 否则 'share' 会被当成 surveyId 吞掉
+    path: '/share/:token',
+    name: 'shareResultPage',
+    component: () => import('../pages/ShareResultPage.vue')
+  },
+  {
     path: '/:surveyId',
     component: () => import('../pages/IndexPage.vue'),
     children: [
