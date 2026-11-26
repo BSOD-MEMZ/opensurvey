@@ -7,7 +7,7 @@ $field-placeholder: #b9bccd;
 $field-surface: #ffffff;
 $field-pale: #f4f6fb;
 
-@mixin field-shell($radius: 0.16rem) {
+@mixin field-shell($radius: var(--sk-r-sm)) {
   display: block;
   width: 100%;
   min-height: 0.68rem;

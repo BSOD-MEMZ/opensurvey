@@ -15,7 +15,7 @@
 
     img {
       max-width: 100%;
-      border-radius: 0.16rem;
+      border-radius: var(--sk-r-sm);
     }
 
     a {
@@ -28,6 +28,6 @@
     font-size: 0.26rem;
     color: #8a8aa8;
     background: #f4f6fb;
-    border-radius: 0.16rem;
+    border-radius: var(--sk-r-sm);
   }
 }

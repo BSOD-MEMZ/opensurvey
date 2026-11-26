@@ -20,14 +20,14 @@
   .proportion-bar {
     flex: 1 1 auto;
     height: 0.2rem;
-    border-radius: 999px;
+    border-radius: var(--sk-r-pill);
     background: #f0f2f7;
     overflow: hidden;
 
     span {
       display: block;
       height: 100%;
-      border-radius: 999px;
+      border-radius: var(--sk-r-pill);
       background: var(--primary-color, #77eedd);
       transition: width 0.16s ease;
     }
@@ -41,7 +41,7 @@
     padding: 0 0.16rem;
     min-height: 0.68rem;
     border: 1px solid #e6e9f2;
-    border-radius: 0.16rem;
+    border-radius: var(--sk-r-sm);
     background: #ffffff;
 
     &:focus-within {
@@ -79,7 +79,7 @@
   .proportion-total {
     align-self: flex-start;
     padding: 0.1rem 0.24rem;
-    border-radius: 999px;
+    border-radius: var(--sk-r-pill);
     font-size: 0.26rem;
     line-height: 1.5;
 

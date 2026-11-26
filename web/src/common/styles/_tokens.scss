@@ -1,0 +1,72 @@
+// =============================================================================
+// OpenSurvey · 设计令牌（唯一来源）
+// -----------------------------------------------------------------------------
+// 这个文件只负责「定义变量」，不写任何选择器样式。
+// 管理端（body.mgmt-theme）与答题端（.sk-theme）各自 @include 一次，
+// 因为两边布局单位不同：
+//   管理端 —— px（html font-size 固定 50px，但页面按 px 排版）
+//   答题端 —— rem（1rem = 50px，由 render/index.html 的 resetRemUnit 动态算）
+// 因此同样的「视觉尺寸」在两边的字面值不同，但**语义必须一致**。
+//
+// 圆角阶梯（越小越方正、越大越圆润）：
+//   --sk-r-xs    6px  / 0.12rem   勾选框、极小标签、内嵌小块
+//   --sk-r-sm    8px  / 0.16rem   小标签、密集行、下拉项
+//   --sk-r      12px  / 0.24rem   默认：输入框、卡片、普通控件
+//   --sk-r-lg   18px  / 0.36rem   大面板、弹窗、抽屉、主视觉卡片
+//   --sk-r-xl   24px  / 0.48rem   大区块、营销位
+//   --sk-r-pill 999px / 0.6rem    胶囊：按钮、标签、进度条
+//   圆形（头像、圆点、圆形按钮）一律写 50%，不要用上面的值。
+//
+// 约定：**组件样式里只允许写 var(--sk-r-*)**，不要再出现 2px / 4px / 5px / 6px
+// 这类散落字面值 —— 这是本轮「样式统一」的核心约束。
+// =============================================================================
+
+/// 圆角令牌。$unit: 'px'（管理端）或 'rem'（答题端）
+@mixin sk-radius-tokens($unit: 'px') {
+  @if $unit == 'rem' {
+    --sk-r-xs: 0.12rem;
+    --sk-r-sm: 0.16rem;
+    --sk-r: 0.24rem;
+    --sk-r-lg: 0.36rem;
+    --sk-r-xl: 0.48rem;
+    --sk-r-pill: 0.6rem;
+  } @else {
+    --sk-r-xs: 6px;
+    --sk-r-sm: 8px;
+    --sk-r: 12px;
+    --sk-r-lg: 18px;
+    --sk-r-xl: 24px;
+    --sk-r-pill: 999px;
+  }
+}
+
+/// 间距令牌（4 的倍数，避免 3px/5px/7px 这种手写值）
+@mixin sk-space-tokens($unit: 'px') {
+  @if $unit == 'rem' {
+    --sk-s-1: 0.08rem;
+    --sk-s-2: 0.16rem;
+    --sk-s-3: 0.24rem;
+    --sk-s-4: 0.32rem;
+    --sk-s-5: 0.48rem;
+  } @else {
+    --sk-s-1: 4px;
+    --sk-s-2: 8px;
+    --sk-s-3: 12px;
+    --sk-s-4: 16px;
+    --sk-s-5: 24px;
+  }
+}
+
+/// 动效时长（统一过渡曲线，别每处各写一套贝塞尔）
+@mixin sk-motion-tokens() {
+  --sk-dur: 0.16s;
+  --sk-ease: cubic-bezier(0.33, 0, 0.2, 1);
+}
+
+/// 兜底：万一某个组件在主题作用域外被渲染（比如被 teleport 到 body 的某个角落），
+/// 也能拿到一套合理的值，不至于圆角直接塌成 0。
+:root {
+  @include sk-radius-tokens('px');
+  @include sk-space-tokens('px');
+  @include sk-motion-tokens();
+}

@@ -13,7 +13,7 @@
     align-items: baseline;
     gap: 0.08rem;
     padding: 0.14rem 0.32rem;
-    border-radius: 0.16rem;
+    border-radius: var(--sk-r-sm);
     background: var(--primary-bg-color, #eafcf9);
   }
 

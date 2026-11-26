@@ -98,7 +98,7 @@
   }
 
   .matrix-checkbox {
-    border-radius: 5px;
+    border-radius: var(--sk-r-xs);
   }
 
   .matrix-cell.is-picked .matrix-radio {
@@ -149,7 +149,7 @@
   color: #444466;
   background: #fff;
   border: 1px solid #e6e9f2;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   outline: none;
   box-sizing: border-box;
   font-family: inherit;
@@ -180,5 +180,5 @@
   font-size: 13px;
   color: #8a8aa8;
   background: #f4f6fb;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
 }

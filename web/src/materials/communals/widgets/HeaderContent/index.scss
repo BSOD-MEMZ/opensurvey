@@ -51,14 +51,26 @@
     }
     .play-icon {
       position: absolute;
-      background-repeat: no-repeat;
-      background-position: center;
+      /* 原来是字体图标，靠 font-size 控制大小；现在里面是 Lucide 的 play 组件，
+         同样用 font-size 定尺寸，再由 svg 的 1em 跟随 */
       font-size: 1.8rem;
+      line-height: 1;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       left: 50%;
       top: 49%;
       -webkit-transform: translate(-50%, -50%);
       transform: translate(-50%, -50%);
       z-index: 101;
+
+      svg {
+        width: 1em;
+        height: 1em;
+        fill: currentColor;
+      }
     }
     .custom-video {
       margin: 0 auto;

@@ -14,6 +14,7 @@
 // =============================================================================
 
 @use '@/common/styles/sekai-widgets' as sekaiWidgets;
+@use '@/common/styles/tokens' as skTokens;
 
 body.mgmt-theme {
   /* ---------- 自有 token ---------- */
@@ -51,10 +52,17 @@ body.mgmt-theme {
   --sk-shadow-lg: 0 18px 48px rgba(68, 68, 102, 0.16);
   --sk-ring: 0 0 0 3px rgba(119, 238, 221, 0.35);
 
-  --sk-r-sm: 8px;
-  --sk-r: 12px;
-  --sk-r-lg: 18px;
-  --sk-r-pill: 999px;
+  /* 圆角 / 间距 / 动效：统一来自 common/styles/_tokens.scss */
+  @include skTokens.sk-radius-tokens('px');
+  @include skTokens.sk-space-tokens('px');
+  @include skTokens.sk-motion-tokens();
+
+  /* 导航条统一规格：TopNav / NavHeader / SurveyNav 三条顶栏共用同一套几何 */
+  --sk-nav-h: 56px;
+  --sk-nav-bg: rgba(255, 255, 255, 0.82);
+  --sk-nav-blur: 12px;
+  --sk-nav-line: rgba(230, 233, 242, 0.9);
+
 
   /* ---------- Element Plus 变量映射 ---------- */
   --el-color-primary: var(--sk-teal);
@@ -333,7 +341,7 @@ body.mgmt-theme {
   .el-checkbox__input.is-indeterminate .el-checkbox__inner {
     background-color: var(--sk-teal);
     border-color: var(--sk-teal);
-    border-radius: 5px;
+    border-radius: var(--sk-r-xs);
 
     &::after {
       border-color: #2f3a5c;
@@ -592,6 +600,54 @@ body.mgmt-theme {
   /* ============================================================
      管理端自有布局（TopNav / 列表页 / 内容区）
      ============================================================ */
+  /* ============================================================
+     顶栏基线：TopNav / NavHeader / SurveyNav 三条顶栏共用同一套几何。
+     各自组件只写「内容怎么排」，高度/底色/毛玻璃/下边框/内边距全部来自这里。
+     ============================================================ */
+  .sk-topbar {
+    position: relative;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    height: var(--sk-nav-h);
+    padding: 0 20px;
+    background: var(--sk-nav-bg);
+    -webkit-backdrop-filter: blur(var(--sk-nav-blur));
+    backdrop-filter: blur(var(--sk-nav-blur));
+    border-bottom: 1px solid var(--sk-nav-line);
+  }
+
+  /* 顶栏内的导航项：统一胶囊，选中态青绿底 + 深青字，不要下划线 */
+  .sk-navtab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--sk-s-2);
+    height: 34px;
+    padding: 0 16px;
+    border-radius: var(--sk-r-pill);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--sk-ink-2);
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color var(--sk-dur) var(--sk-ease),
+      background-color var(--sk-dur) var(--sk-ease);
+
+    &:hover {
+      color: var(--sk-teal-deep);
+      background: rgba(119, 238, 221, 0.16);
+    }
+
+    &.is-active {
+      color: var(--sk-teal-ink);
+      background: rgba(119, 238, 221, 0.26);
+    }
+  }
+
   .top-nav {
     background: var(--sk-surface);
     box-shadow: var(--sk-shadow-sm);

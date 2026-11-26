@@ -53,7 +53,7 @@
       color: $primary-color;
       padding: 0 0.16rem;
       margin-left: 0.16rem;
-      border-radius: 0 0.06rem 0 0.06rem;
+      border-radius: 0 var(--sk-r-xs) 0 var(--sk-r-xs);
     }
   }
 }

@@ -73,7 +73,7 @@
         height: 0.32rem;
         margin: 0.24rem 0.24rem 0 0;
         border: 1px solid $border-color;
-        border-radius: 2px;
+        border-radius: var(--sk-r-xs);
         background-color: #fff;
         cursor: pointer;
 
@@ -123,13 +123,15 @@
           color: $primary-color;
         }
 
-        .qicon.qicon-gouxuan {
-          display: inline-block;
-          font-size: 0.32rem;
-          border-color: $primary-color;
-          background-color: $primary-color;
-          color: #fff;
+        /* 勾选态：底色铺主题色，白勾用 Lucide 的 check 路径。
+           input 是替换元素、放不了伪元素，所以用 background-image（几何与站内图标同源）。 */
+        .item-input {
           border: none;
+          background-color: $primary-color;
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6L9 17l-5-5'/%3E%3C/svg%3E");
+          background-repeat: no-repeat;
+          background-position: center;
+          background-size: 66%;
         }
       }
 
@@ -174,7 +176,7 @@
 
       .item-input {
         margin-right: 0;
-        border-radius: 2px;
+        border-radius: var(--sk-r-xs);
 
         &.ql-checked-input + .item-title {
           visibility: visible;

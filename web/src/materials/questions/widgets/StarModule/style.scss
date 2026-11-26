@@ -13,8 +13,9 @@
   }
 }
 
-.qicon {
-  // color: #e3e4e8;
+// 星级 / 爱心：.lu-glyph 的 mask 几何来自 Lucide（见 common/css/glyphs.scss），
+// 这里只负责选中/未选中的配色
+.lu-glyph {
   &.on {
     color: $primary-color;
   }
