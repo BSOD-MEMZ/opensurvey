@@ -986,7 +986,7 @@ $ink-3: #6b88ab;
   position: relative;
   background: linear-gradient(180deg, $panel, $panel-2);
   border: 1px solid $line;
-  border-radius: 6px;
+  border-radius: var(--sk-r-xs);
   padding: 12px 16px 14px;
   min-height: 0;
   display: flex;
@@ -1040,7 +1040,7 @@ $ink-3: #6b88ab;
     flex: none;
     width: 3px;
     height: 14px;
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
     background: linear-gradient(180deg, $brand-hi, $brand);
     box-shadow: 0 0 8px rgba(42, 140, 255, 0.5);
   }
@@ -1067,7 +1067,7 @@ $ink-3: #6b88ab;
 .kpi {
   position: relative;
   padding: 12px 14px 11px;
-  border-radius: 5px;
+  border-radius: var(--sk-r-xs);
   background: rgba(42, 140, 255, 0.07);
   border: 1px solid rgba(42, 140, 255, 0.16);
 
@@ -1100,14 +1100,14 @@ $ink-3: #6b88ab;
   &__meter {
     margin-top: 9px;
     height: 3px;
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
     background: rgba(42, 140, 255, 0.14);
     overflow: hidden;
 
     i {
       display: block;
       height: 100%;
-      border-radius: 2px;
+      border-radius: var(--sk-r-xs);
       background: linear-gradient(90deg, rgba(42, 140, 255, 0.5), $brand-hi);
       transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -1136,13 +1136,13 @@ $ink-3: #6b88ab;
 
   &::-webkit-scrollbar-thumb {
     background: rgba(42, 140, 255, 0.28);
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
   }
 }
 
 .rank {
   padding: 9px 10px 10px;
-  border-radius: 5px;
+  border-radius: var(--sk-r-xs);
   cursor: pointer;
   border: 1px solid transparent;
   transition: background 0.2s, border-color 0.2s;
@@ -1215,14 +1215,14 @@ $ink-3: #6b88ab;
   &__track {
     flex: auto;
     height: 5px;
-    border-radius: 3px;
+    border-radius: var(--sk-r-xs);
     background: rgba(42, 140, 255, 0.12);
     overflow: hidden;
 
     i {
       display: block;
       height: 100%;
-      border-radius: 3px;
+      border-radius: var(--sk-r-xs);
       background: linear-gradient(90deg, rgba(42, 140, 255, 0.55), $brand-hi);
       transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -1264,7 +1264,7 @@ $ink-3: #6b88ab;
     display: flex;
     gap: 10px;
     padding: 8px 10px;
-    border-radius: 5px;
+    border-radius: var(--sk-r-xs);
     background: rgba(42, 140, 255, 0.06);
     border-left: 2px solid rgba(42, 140, 255, 0.55);
     margin-bottom: 6px;
@@ -1312,7 +1312,7 @@ $ink-3: #6b88ab;
     flex: none;
     align-self: flex-start;
     padding: 1px 7px;
-    border-radius: 3px;
+    border-radius: var(--sk-r-xs);
     font-size: 11px;
     color: $accent;
     background: rgba(255, 176, 32, 0.14);
