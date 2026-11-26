@@ -18,13 +18,14 @@
     </el-tabs>
     <template #reference>
       <div class="btn">
-        <i class="iconfont icon-lishi"></i>
+        <LucideIcon name="history" />
         <span class="btn-txt">历史</span>
       </div>
     </template>
   </el-popover>
 </template>
 <script setup lang="ts">
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useEditStore } from '@/management/stores/edit'

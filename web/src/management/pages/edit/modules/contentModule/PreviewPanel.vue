@@ -1,7 +1,7 @@
 <template>
   <div class="preview-panel">
     <div class="btn preview-btn" @click="onPreview">
-      <i-ep-view class="view-icon" :size="20" />
+      <i-lucide-eye class="view-icon" :size="20" />
       <span class="btn-txt">预览</span>
     </div>
     <div v-if="dialogTableVisible" @click="onClose" class="preview-config-wrapper">
@@ -11,19 +11,19 @@
             :class="`preview-tab-item ${previewTab == 1 ? 'active' : ''}`"
             @click="previewTab = 1"
           >
-            <i-ep-iphone />
+            <i-lucide-smartphone />
           </div>
           <div
             :class="`preview-tab-item ${previewTab == 2 ? 'active' : ''}`"
             @click="previewTab = 2"
           >
-            <i-ep-monitor />
+            <i-lucide-monitor />
           </div>
           <div
             :class="`preview-tab-item ${previewTab == 3 ? 'active' : ''}`"
             @click="previewTab = 3"
           >
-            <i class="iconfont icon-icon_qianrushiwenjuan"></i>
+            <LucideIcon name="code-xml" />
           </div>
         </div>
         <div
@@ -32,7 +32,7 @@
         >
           <div class="wrapper" v-if="previewTab !== 3 ">
             <div class="tips-wrapper">
-              <i-ep-WarningFilled /> <span>用户预览模式，数据不保存！</span>
+              <i-lucide-triangle-exclamation-point /> <span>用户预览模式，数据不保存！</span>
             </div>
             <div class="iframe-wrapper" v-loading="loading" element-loading-text="加载中...">
               <iframe
@@ -51,7 +51,7 @@
               <el-image :src="sdkImages[sdkType]" fit="contain"/>
             </div>
             
-            <el-button class="sdk-preview-btn" type="primary" @click="changeSdkType" :icon="Switch">切换预览模式</el-button>
+            <el-button class="sdk-preview-btn" type="primary" @click="changeSdkType" :icon="IconRepeat">切换预览模式</el-button>
           </div>
         </div>
       </div>
@@ -59,9 +59,10 @@
   </div>
 </template>
 <script setup>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
-import { Switch } from '@element-plus/icons-vue'
+import IconRepeat from '~icons/lucide/repeat-2'
 const route = useRoute()
 
 const dialogTableVisible = ref(false)
@@ -176,7 +177,7 @@ const onClose = () => {
           width: 636px;
           flex: 1;
           margin-top: 20px;
-          border-radius: 8px 8px 0 0;
+          border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
           overflow: hidden;
         }
       }
@@ -201,7 +202,7 @@ const onClose = () => {
         }
       }
       iframe {
-        border-radius: 0px 0px 20px 20px;
+        border-radius: 0 0 var(--sk-r-lg) var(--sk-r-lg);
       }
     }
     &.sdk { 
@@ -226,7 +227,7 @@ const onClose = () => {
           width: 636px;
           flex: 1;
           margin-top: 20px;
-          border-radius: 8px 8px 0 0;
+          border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
           overflow: hidden;
         }
       }

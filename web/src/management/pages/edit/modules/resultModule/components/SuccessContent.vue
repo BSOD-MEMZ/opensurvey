@@ -342,7 +342,7 @@ $ink: #444466;
     display: inline-block;
     padding: 6px 22px;
     border: 1.5px solid var(--primary-color, #77eedd);
-    border-radius: 999px;
+    border-radius: var(--sk-r-pill);
     background: #fff;
     color: #2fa596;
     font-size: 13px;

@@ -9,24 +9,24 @@
 
     <div :class="[showHover ? 'visibility' : 'hidden', 'hoverItem']">
       <div
-        class="item el-icon-rank"
+        class="item drag-handle"
         @click.stop.prevent
         @mouseenter="setMoveState(true)"
         @mouseleave="setMoveState(false)"
       >
-        <i-ep-rank />
+        <i-lucide-grip-vertical />
       </div>
       <div v-if="showUp" class="item" @click.stop.prevent="onMoveUp">
-        <i-ep-top />
+        <i-lucide-arrow-up />
       </div>
       <div v-if="showDown" class="item" @click.stop.prevent="onMoveDown">
-        <i-ep-bottom />
+        <i-lucide-arrow-down />
       </div>
       <div v-if="showCopy" class="item" @click.stop.prevent="onCopy">
-        <i-ep-copyDocument />
+        <i-lucide-copy />
       </div>
       <div class="item" @click.stop.prevent="onDelete">
-        <i-ep-close />
+        <i-lucide-x />
       </div>
     </div>
     <div class="logic-text showText" v-html="getShowLogicText"></div>

@@ -146,11 +146,6 @@ const showPreview = ({ snapshot }, id) => {
       user-select: none;
     }
   }
-
-  .iconfont::before {
-    font-size: 21px;
-    color: $font-color-title;
-  }
 }
 </style>
 

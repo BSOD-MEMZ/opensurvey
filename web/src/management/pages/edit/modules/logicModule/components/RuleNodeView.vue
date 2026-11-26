@@ -46,7 +46,7 @@
             已批量应用到 {{ ruleTargets.length }} 道题
           </span>
         </div>
-        <i-ep-delete style="font-size: 14px" @click="() => handleDelete(ruleNode.id)" />
+        <i-lucide-trash style="font-size: 14px" @click="() => handleDelete(ruleNode.id)" />
       </div>
     </el-form>
   </div>
@@ -160,7 +160,7 @@ defineExpose({
   width: 800px;
   padding: 10px 24px;
   border: 1px solid #e3e4e8;
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
   display: flex;
   margin: 12px 0;
   box-sizing: border-box;
@@ -190,7 +190,7 @@ defineExpose({
   color: #2fa596;
   background: #eafcf9;
   border: 1px solid #b8ece4;
-  border-radius: 10px;
+  border-radius: var(--sk-r);
   padding: 2px 10px;
   line-height: 18px;
 }

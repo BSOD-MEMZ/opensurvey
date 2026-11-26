@@ -11,7 +11,10 @@
             <el-input placeholder="请输入内容" :id="`input-${item.hash}`" @blur="editMap[item.hash] = true"
               v-model="item.text" v-else class="cascader-input" />
           </div>
-          <i-ep-ArrowRight v-if="cascaderData.placeholder.length - 1 > i" style="font-size: 16px;margin:0px 4px;" />
+          <i-lucide-chevron-right
+            v-if="cascaderData.placeholder.length - 1 > i"
+            style="font-size: 16px; margin: 0 4px"
+          />
         </div>
       </div>
       <div class="options-wrapper">
@@ -23,7 +26,7 @@
                   :key="element.hash" @click="setCascaderVal(element, key)">
                   <el-input v-model="element.text" class="cascader-input">
                     <template #suffix>
-                      <i-ep-RemoveFilled v-if="element.hash == cascaderVal[key]?.hash" class="remove-icon"
+                      <i-lucide-circle-x v-if="element.hash == cascaderVal[key]?.hash" class="remove-icon"
                         @click.stop="removeCascaderNode(cascaderData, index,key)" />
                     </template>
                   </el-input>
@@ -40,7 +43,7 @@
                     :key="element.hash" @click="setCascaderVal(element, key)">
                     <el-input v-model="element.text" class="cascader-input">
                       <template #suffix>
-                        <i-ep-RemoveFilled v-if="element.hash == cascaderVal[key]?.hash" class="remove-icon"
+                        <i-lucide-circle-x v-if="element.hash == cascaderVal[key]?.hash" class="remove-icon"
                           @click.stop="removeCascaderNode(cascaderVal[key - 1], index,key)" />
                       </template>
                     </el-input>
@@ -55,7 +58,7 @@
       <div class="add-node-wrapper">
         <template v-for="(item, key) in cascaderVal" :key="key">
           <div v-if="key == 0 || (cascaderVal[key - 1])" @click="addCascaderNode(key)" class="add-node-item">
-            <i-ep-Plus />
+            <i-lucide-plus />
             添加选项
           </div>
         </template>
@@ -129,7 +132,7 @@ const cascaderConfigChange = () => {
     padding: 1px 11px;
     align-items: center;
     background: #F6F7F9;
-    border-radius: 4px;
+    border-radius: var(--sk-r-xs);
     cursor: pointer;
   }
 

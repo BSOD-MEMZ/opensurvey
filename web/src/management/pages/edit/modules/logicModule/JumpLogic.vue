@@ -278,7 +278,7 @@ onMounted(() => {
     control.removeItem('redo')
     control.addItem({
       key: 'zoom-out',
-      iconClass: 'iconfont icon-suoxiao',
+      iconClass: 'lf-icon lf-icon-zoom-out',
       title: '缩小流程图',
       text: '缩小',
       onClick: () => {
@@ -287,7 +287,7 @@ onMounted(() => {
     })
     control.addItem({
       key: 'zoom-in',
-      iconClass: 'iconfont icon-fangda',
+      iconClass: 'lf-icon lf-icon-zoom-in',
       title: '放大流程图',
       text: '放大',
       onClick: () => {
@@ -296,7 +296,7 @@ onMounted(() => {
     })
     control.addItem({
       key: 'reset',
-      iconClass: 'iconfont icon-shiying',
+      iconClass: 'lf-icon lf-icon-fit',
       title: '恢复流程原有尺寸',
       text: '适应',
       onClick: () => {
@@ -345,7 +345,7 @@ watch(
     height: 100%;
     overflow: hidden;
     background: #fff;
-    border-radius: 4px;
+    border-radius: var(--sk-r-xs);
     box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
   }
 
@@ -437,12 +437,42 @@ watch(
     background: #f6f7f9;
     border: none;
     box-shadow: 0 2px 10px -2px rgba(82, 82, 102, 0.2);
-    border-radius: 4px;
+    border-radius: var(--sk-r-xs);
   }
+
+  /* LogicFlow 的 control.addItem 只接受 class 名，放不了 Vue 组件，
+     所以这里用 Lucide 的路径做成 mask，颜色仍由 currentColor 控制 ——
+     几何是 Lucide 的，配色跟站内一致。 */
+  .lf-icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+
+  .lf-icon-zoom-in {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21l-4.35-4.35M11 8v6m-3-3h6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21l-4.35-4.35M11 8v6m-3-3h6'/%3E%3C/svg%3E");
+  }
+
+  .lf-icon-zoom-out {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21l-4.35-4.35M8 11h6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21l-4.35-4.35M8 11h6'/%3E%3C/svg%3E");
+  }
+
+  .lf-icon-fit {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6m0-6l-7 7M3 21l7-7m-1 7H3v-6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6m0-6l-7 7M3 21l7-7m-1 7H3v-6'/%3E%3C/svg%3E");
+  }
+
   .lf-control {
-    .iconfont {
-      color: #6e707c;
-    }
     color: #6e707c;
   }
 }

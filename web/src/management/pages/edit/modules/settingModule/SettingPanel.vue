@@ -3,7 +3,7 @@
     <div class="question-config-wrapper">
       <!-- 说清楚这些限制在哪儿生效：编辑器预览不会拦人，避免用户以为"配了没效果" -->
       <div class="setting-tip">
-        <i-ep-WarningFilled class="tip-icon" />
+        <i-lucide-triangle-exclamation-point class="tip-icon" />
         <span>
           下面的访问密码 / 白名单 / 答题时段等限制，只在<strong>发布后的真实链接</strong>上生效，
           编辑器里的「预览」不会拦截。配置完可以点右上角「发布」，再用真实链接自查一遍。
@@ -133,7 +133,7 @@ const handleFormChange = ({ key, value }: any) => {
               top: 34px;
               width: 100%;
               height: 3px;
-              border-radius: 999px;
+              border-radius: var(--sk-r-pill);
               background-color: var(--sk-teal, #77eedd);
               content: '';
             }

@@ -5,20 +5,21 @@
     @click="handleSave"
     v-loading="isSaving"
   >
-    <i class="iconfont icon-baocun"></i>
+    <LucideIcon name="save" />
     <span class="btn-txt">保存</span>
     <transition name="fade">
       <div class="auto-save-wrapper" v-if="isShowAutoSave">
         <span class="sv-text">
           {{ saveText }}
         </span>
-        <i-ep-loading class="icon" v-if="autoSaveStatus === 'saving'" />
-        <i-ep-check class="icon succeed" v-if="autoSaveStatus === 'succeed'" />
+        <i-lucide-loader-circle class="icon" v-if="autoSaveStatus === 'saving'" />
+        <i-lucide-check class="icon succeed" v-if="autoSaveStatus === 'succeed'" />
       </div>
     </transition>
   </div>
 </template>
 <script setup lang="ts">
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, computed, nextTick, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { storeToRefs } from 'pinia'
@@ -223,7 +224,7 @@ watch(schemaUpdateTime, () => {
   justify-content: center;
   background-color: #fff;
   box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.12);
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
   opacity: 1;
 
   .sv-text {

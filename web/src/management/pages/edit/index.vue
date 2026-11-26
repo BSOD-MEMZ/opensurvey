@@ -6,6 +6,10 @@
     <!-- 第二层：问卷内顶栏（返回 / 标题 / 五个板块 / 右侧操作） -->
     <SurveyNav class="survey" :beforeLeave="beforeLeave">
       <template #actions>
+        <AiCheckDialog
+          :data-list="questionDataList"
+          :title="String(schema.bannerConf?.titleConfig?.mainTitle || '')"
+        />
         <PreviewPanel />
         <HistoryPanel />
         <SavePanel
@@ -38,6 +42,7 @@ import 'element-plus/theme-chalk/src/message.scss'
 
 import TopNav from '@/management/components/TopNav.vue'
 import SurveyNav from '@/management/components/SurveyNav.vue'
+import AiCheckDialog from './modules/aiModule/AiCheckDialog.vue'
 import PreviewPanel from './modules/contentModule/PreviewPanel.vue'
 import HistoryPanel from './modules/contentModule/HistoryPanel.vue'
 import SavePanel from './modules/contentModule/SavePanel.vue'
@@ -47,7 +52,7 @@ import { applySkinVars } from '@/common/skinVars'
 
 const editStore = useEditStore()
 const { init, setSurveyId, schema, changeSchema } = editStore
-const { showLogicEngine, jumpLogicEngine } = storeToRefs(editStore)
+const { showLogicEngine, jumpLogicEngine, questionDataList } = storeToRefs(editStore)
 
 const router = useRouter()
 const route = useRoute()
@@ -78,55 +83,56 @@ watch(
 ------------------------------------------------------------------ */
 
 // 校验 - 逻辑
+//
+// 现在显示逻辑与跳转逻辑**可以共存**（原来强制二选一，稍微复杂一点的问卷
+// 就设计不出来）。两者语义独立：
+//   - 显示逻辑：某条件成立 → 目标题出现
+//   - 跳转逻辑：某条件成立 → 跳过中间题直接到目标题
+// 答题端两者分别求值，互不覆盖。所以这里只需要各自校验 + 一起落库。
 const updateLogicConf = () => {
-  const { active } = route.query
-  let res = {
+  const res = {
     validated: true,
     message: ''
   }
 
-  // 如果显示逻辑和跳转逻辑都设置了需要删除一个后才能保存成功
-  if (
-    (showLogicEngine.value?.rules?.length && active === 'jumpLogic') ||
-    (jumpLogicEngine.value.rules?.length && active === 'showLogic')
-  ) {
-    return {
-      validated: false,
-      message:
-        active === 'jumpLogic'
-          ? '存在显示逻辑配置，删除后才能设置跳转逻辑'
-          : '存在跳转逻辑配置，删除后才能设置显示逻辑'
-    }
-  }
-
-  if (
-    showLogicEngine.value &&
-    showLogicEngine.value.rules &&
-    showLogicEngine.value.rules.length !== 0
-  ) {
+  // 1) 显示逻辑
+  const showList = showLogicEngine.value?.rules || []
+  if (showList.length) {
     try {
       showLogicEngine.value.validateSchema()
     } catch (error) {
-      // 把 yup 的具体原因带出来，便于定位是哪条规则有问题
       const reason = (error as any)?.errors?.[0] || (error as any)?.message || ''
-      res = {
+      return {
         validated: false,
-        message: reason ? `逻辑配置有误：${reason}` : '逻辑配置不能为空'
+        message: reason ? `显示逻辑配置有误：${reason}` : '显示逻辑配置不能为空'
       }
-
-      return res
     }
-
-    const showLogicConf = showLogicEngine.value.toJson()
-    if (JSON.stringify(schema.logicConf.showLogicConf) !== JSON.stringify(showLogicConf)) {
-      changeSchema({ key: 'logicConf', value: { showLogicConf } })
-    }
-
-    return res
   }
-  const jumpLogicConf = jumpLogicEngine.value.toJson()
-  if (JSON.stringify(schema.logicConf.jumpLogicConf) !== JSON.stringify(jumpLogicConf)) {
-    changeSchema({ key: 'logicConf', value: { jumpLogicConf } })
+
+  // 2) 跳转逻辑
+  const jumpList = jumpLogicEngine.value?.rules || []
+  if (jumpList.length) {
+    try {
+      jumpLogicEngine.value.validateSchema()
+    } catch (error) {
+      const reason = (error as any)?.errors?.[0] || (error as any)?.message || ''
+      return {
+        validated: false,
+        message: reason ? `跳转逻辑配置有误：${reason}` : '跳转逻辑配置不能为空'
+      }
+    }
+  }
+
+  // 3) 两份配置一次写入（changeSchema 的 value 会做深合并，分两次写会互相覆盖）
+  const showLogicConf = showLogicEngine.value?.toJson?.() || []
+  const jumpLogicConf = jumpLogicEngine.value?.toJson?.() || []
+  const currentShow = schema.logicConf?.showLogicConf || []
+  const currentJump = schema.logicConf?.jumpLogicConf || []
+  if (
+    JSON.stringify(currentShow) !== JSON.stringify(showLogicConf) ||
+    JSON.stringify(currentJump) !== JSON.stringify(jumpLogicConf)
+  ) {
+    changeSchema({ key: 'logicConf', value: { showLogicConf, jumpLogicConf } })
   }
 
   return res

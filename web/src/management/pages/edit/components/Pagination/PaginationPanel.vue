@@ -1,7 +1,7 @@
 <template>
   <div v-if="props.totalPage > 0" class="com-pagination">
     <span :class="['com-pagination-item', prev_class]" @click="changePage(prev_page)">
-      <i-ep-ArrowLeft />
+      <i-lucide-chevron-left />
     </span>
     <template v-if="!is_more_filled">
       <div
@@ -12,7 +12,7 @@
       >
         <span>{{ i }}</span>
         <div v-if="!props.readonly" :class="['moreControls']" @click.stop="showTooltipVisible(i)">
-          <i-ep-MoreFilled />
+          <i-lucide-ellipsis />
         </div>
       </div>
     </template>
@@ -25,12 +25,12 @@
       >
         <span>{{ i }}</span>
         <div v-if="!props.readonly" :class="['moreControls']" @click.stop="showTooltipVisible(i)">
-          <i-ep-MoreFilled />
+          <i-lucide-ellipsis />
         </div>
       </div>
       <el-tooltip class="controls-wrap" effect="light" placement="bottom" :visible="moreVisible">
         <span class="com-pagination-item" @click.stop="moreVisible = true">
-          <i-ep-MoreFilled />
+          <i-lucide-ellipsis />
         </span>
         <template #content>
           <div class="bubble-wrap">
@@ -53,12 +53,12 @@
       >
         <span>{{ i }}</span>
         <div v-if="!props.readonly" :class="['moreControls']" @click.stop="showTooltipVisible(i)">
-          <i-ep-MoreFilled />
+          <i-lucide-ellipsis />
         </div>
       </div>
     </template>
     <span :class="['com-pagination-item', next_class]" @click="changePage(next_page)">
-      <i-ep-ArrowRight />
+      <i-lucide-chevron-right />
     </span>
     <el-tooltip
       v-if="slot.tooltip && props.readonly == false"
@@ -223,7 +223,7 @@ watch(
     text-align: center;
     cursor: pointer;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: var(--sk-r-xs);
 
     &:hover {
       background-color: #cccc;
@@ -255,7 +255,7 @@ watch(
     min-width: 32px;
     height: 32px;
     color: #303133;
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
     cursor: pointer;
     text-align: center;
     font-size: 14px;

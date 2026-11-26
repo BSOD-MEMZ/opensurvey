@@ -5,7 +5,7 @@
         {{ item.title }}
 
         <el-tooltip v-if="item.tip" :content="item.tip" placement="right">
-          <i-ep-questionFilled class="icon-tip" />
+          <i-lucide-circle-question-mark class="icon-tip" />
         </el-tooltip>
       </div>
 

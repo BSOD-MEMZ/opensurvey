@@ -7,7 +7,7 @@
         placement="top"
         content="开启后，答题端提交时会按每题的标准答案自动判分，成绩会存入答卷并在「答卷管理」中展示"
       >
-        <i-ep-question-filled class="exam-panel__help" />
+        <i-lucide-circle-question-mark class="exam-panel__help" />
       </el-tooltip>
       <template v-if="examMode">
         <span class="exam-panel__label exam-panel__label--gap">及格分</span>
@@ -241,7 +241,7 @@ watch(
 
 .exam-table {
   border: 1px solid #e6e9f2;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   overflow: hidden;
 
   &__head,
@@ -275,7 +275,7 @@ watch(
     font-size: 11px;
     color: #92949d;
     background: #eef1f6;
-    border-radius: 3px;
+    border-radius: var(--sk-r-xs);
     padding: 0 5px;
   }
 

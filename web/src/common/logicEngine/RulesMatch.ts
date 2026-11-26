@@ -1,4 +1,49 @@
-import { Operator, type FieldTypes, type Fact } from './BasicType'
+import { Operator, NUMERIC_OPERATORS, type FieldTypes, type Fact } from './BasicType'
+
+/** 值是否算「没答」 */
+function isEmptyValue(value: any): boolean {
+  if (value === undefined || value === null || value === '') {
+    return true
+  }
+  if (Array.isArray(value)) {
+    return value.length === 0
+  }
+  return false
+}
+
+/**
+ * 数值比较。
+ *
+ * 取值规则：事实值可能是数字（评分/滑块），也可能是字符串（填空里填的数字），
+ * 统一 Number() 后比较；转不出来就当不匹配（宁可不显示，也不要误显示）。
+ */
+function matchNumeric(operator: string, expect: FieldTypes, factValue: any): boolean {
+  const got = Number(Array.isArray(factValue) ? factValue[0] : factValue)
+  if (!Number.isFinite(got)) {
+    return false
+  }
+  const expects = (Array.isArray(expect) ? expect : [expect]).map((v) => Number(v))
+  if (expects.some((v) => !Number.isFinite(v))) {
+    return false
+  }
+  switch (operator) {
+    case Operator.Greater:
+      return got > expects[0]
+    case Operator.GreaterEqual:
+      return got >= expects[0]
+    case Operator.Less:
+      return got < expects[0]
+    case Operator.LessEqual:
+      return got <= expects[0]
+    case Operator.Between: {
+      const low = Math.min(expects[0], expects[1] ?? expects[0])
+      const high = Math.max(expects[0], expects[1] ?? expects[0])
+      return got >= low && got <= high
+    }
+    default:
+      return false
+  }
+}
 
 // 定义条件规则类
 export class ConditionNode<F extends string, O extends Operator> {
@@ -17,12 +62,28 @@ export class ConditionNode<F extends string, O extends Operator> {
   }
 
   match(facts: Fact): boolean | undefined {
-    // console.log(this.calculateHash())
+    // empty / notEmpty 要能在「字段不存在」时也给出结果，所以放在最前面
+    if (this.operator === Operator.Empty) {
+      this.result = isEmptyValue(facts[this.field])
+      return this.result
+    }
+    if (this.operator === Operator.NotEmpty) {
+      this.result = !isEmptyValue(facts[this.field])
+      return this.result
+    }
+
     // 如果该特征在事实对象中不存在，则直接返回false
     if (!facts[this.field]) {
       this.result = false
       return this.result
     }
+
+    // 数值算子：直接比较数字（评分 / NPS / 滑块 / 计算题的结果都是数字）
+    if (NUMERIC_OPERATORS.includes(this.operator)) {
+      this.result = matchNumeric(this.operator, this.value, facts[this.field])
+      return this.result
+    }
+
     switch (this.operator) {
       case Operator.Equal:
         if (this.value instanceof Array) {

@@ -19,7 +19,7 @@
       <el-table-column label="操作" width="74">
         <template #default="scope">
           <div @click="delRowItem(scope.$index)" class="flex cursor">
-            <i-ep-delete :size="16" />
+            <i-lucide-trash :size="16" />
           </div>
         </template>
       </el-table-column>
@@ -142,7 +142,7 @@ const delAllList = () => {
   .table-wrap {
     margin-top: 16px;
     border: 1px solid #ebeef5;
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
     overflow-x: hidden;
   }
   .cursor {

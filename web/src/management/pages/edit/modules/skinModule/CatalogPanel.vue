@@ -136,7 +136,7 @@ const changePreset = (banner: any) => {
       // min-height: 111px;
       cursor: pointer;
       transition: all 0.2s;
-      border-radius: 4px;
+      border-radius: var(--sk-r-xs);
       &:hover {
         -webkit-filter: brightness(90%);
         filter: brightness(90%);

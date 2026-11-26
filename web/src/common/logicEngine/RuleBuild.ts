@@ -193,7 +193,8 @@ export const ruleSchema = yup.array().of(
       yup.object({
         field: yup.string().required(),
         operator: yup.string().required(),
-        value: yup.array().of(yup.string().required())
+        // 数值算子填数字、区间是两个数字，不能再强制「字符串数组」
+        value: yup.array().of(yup.mixed())
       })
     )
   })

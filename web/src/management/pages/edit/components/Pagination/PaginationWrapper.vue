@@ -24,7 +24,7 @@
         </div>
       </template>
     </PaginationPanel>
-    <i-ep-plus
+    <i-lucide-plus
       v-if="!props.readonly"
       style="font-size: 12px"
       @click="addPageControls"
@@ -114,7 +114,7 @@ const addPageControls = () => {
   align-items: center;
   background: #ffffff;
   box-shadow: 0px 2px 10px -2px rgba(82, 82, 102, 0.2);
-  border-radius: 4px;
+  border-radius: var(--sk-r-xs);
   margin-bottom: 12px;
 
   .plus-add {

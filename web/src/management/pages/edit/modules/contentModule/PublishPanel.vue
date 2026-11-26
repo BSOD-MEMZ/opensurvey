@@ -159,7 +159,7 @@ const handlePublish = async () => {
   background-color: #3fd0bd;
   border: #3fd0bd;
   border-color: #3fd0bd;
-  border-radius: 5px;
+  border-radius: var(--sk-r-xs);
   width: 100px;
   font-size: 14px;
   height: 36px;
