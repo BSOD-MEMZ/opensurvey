@@ -28,6 +28,8 @@ import {
 } from '../dto/downloadTask.dto';
 import moment from 'moment';
 import { NoPermissionException } from 'src/exceptions/noPermissionException';
+import { AuditLogService } from 'src/modules/audit/services/auditLog.service';
+import { AUDIT_ACTION, AUDIT_TARGET } from 'src/enums/audit';
 
 @ApiTags('downloadTask')
 @ApiBearerAuth()
@@ -36,6 +38,7 @@ export class DownloadTaskController {
   constructor(
     private readonly responseSchemaService: ResponseSchemaService,
     private readonly downloadTaskService: DownloadTaskService,
+    private readonly auditLogService: AuditLogService,
     private readonly logger: Logger,
   ) {}
 
@@ -55,7 +58,7 @@ export class DownloadTaskController {
       this.logger.error(error.message);
       throw new HttpException('参数有误', EXCEPTION_CODE.PARAMETER_ERROR);
     }
-    const { surveyId, isMasked } = value;
+    const { surveyId, isMasked, format, onlyValid } = value;
     const responseSchema =
       await this.responseSchemaService.getResponseSchemaByPageId(surveyId);
     const id = await this.downloadTaskService.createDownloadTask({
@@ -63,9 +66,18 @@ export class DownloadTaskController {
       responseSchema,
       creatorId: req.user._id.toString(),
       creator: req.user.username,
-      params: { isMasked },
+      params: { isMasked, format, onlyValid },
     });
     this.downloadTaskService.processDownloadTask({ taskId: id });
+    // 记审计：导出了哪份问卷、什么格式、多少行（行数异步算，这里只记动作）
+    await this.auditLogService.record({
+      action: AUDIT_ACTION.RESPONSE_EXPORT,
+      targetType: AUDIT_TARGET.SURVEY,
+      targetId: surveyId,
+      targetName: responseSchema?.title,
+      req,
+      detail: { format, isMasked, onlyValid, taskId: id },
+    });
     return {
       code: 200,
       data: { taskId: id },

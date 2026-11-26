@@ -6,6 +6,7 @@ import { AuthService } from 'src/modules/auth/services/auth.service';
 import { DownloadTaskService } from '../services/downloadTask.service';
 import { CollaboratorService } from '../services/collaborator.service';
 import { SurveyMetaService } from '../services/surveyMeta.service';
+import { AuditLogService } from 'src/modules/audit/services/auditLog.service';
 
 import { Logger } from 'src/logger';
 import { HttpException } from 'src/exceptions/httpException';
@@ -63,6 +64,11 @@ describe('DownloadTaskController', () => {
           useValue: {},
         },
         {
+          // 审计是旁路能力：这里只要一个能吞掉调用的桩
+          provide: AuditLogService,
+          useValue: { record: jest.fn() },
+        },
+        {
           provide: Authentication,
           useClass: jest.fn().mockImplementation(() => ({
             canActivate: () => true,
@@ -89,6 +95,8 @@ describe('DownloadTaskController', () => {
       const mockReqBody = {
         surveyId: new ObjectId().toString(),
         isMasked: false,
+        format: 'xlsx',
+        onlyValid: true,
       };
       const mockReq = { user: { _id: 'mockUserId', username: 'mockUsername' } };
       const mockTaskId = 'mockTaskId';
@@ -109,7 +117,11 @@ describe('DownloadTaskController', () => {
         responseSchema: {},
         creatorId: mockReq.user._id.toString(),
         creator: mockReq.user.username,
-        params: { isMasked: mockReqBody.isMasked },
+        params: {
+          isMasked: mockReqBody.isMasked,
+          format: 'xlsx',
+          onlyValid: true,
+        },
       });
       expect(downloadTaskService.processDownloadTask).toHaveBeenCalledWith({
         taskId: mockTaskId,

@@ -6,11 +6,26 @@ export class CreateDownloadDto {
   surveyId: string;
   @ApiProperty({ description: '是否脱敏', required: false })
   isMasked: boolean;
+  @ApiProperty({
+    description: '导出格式：xlsx（默认）/ csv / sav（SPSS）',
+    required: false,
+  })
+  format: string;
+  @ApiProperty({
+    description: '是否只导出有效答卷（默认 true，排除被标记无效的）',
+    required: false,
+  })
+  onlyValid: boolean;
 
   static validate(data) {
     return Joi.object({
       surveyId: Joi.string().required(),
       isMasked: Joi.boolean().allow(null).default(false),
+      format: Joi.string()
+        .valid('xlsx', 'csv', 'sav')
+        .allow(null)
+        .default('xlsx'),
+      onlyValid: Joi.boolean().allow(null).default(true),
     }).validate(data);
   }
 }

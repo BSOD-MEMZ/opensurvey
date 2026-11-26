@@ -7,13 +7,18 @@ import { ObjectId } from 'mongodb';
 import { ResponseSchemaService } from 'src/modules/surveyResponse/services/responseScheme.service';
 import { SurveyResponse } from 'src/models/surveyResponse.entity';
 import { DataStatisticService } from './dataStatistic.service';
-import xlsx from 'node-xlsx';
 import { load } from 'cheerio';
 import { get } from 'lodash';
 import { FileService } from 'src/modules/file/services/file.service';
 import { Logger } from 'src/logger';
 import moment from 'moment';
 import { DOWNLOAD_TASK_STATUS } from 'src/enums/downloadTaskStatus';
+import { toCsv, toSav, toXlsx, type ExportTable } from '../utils/exportFile';
+
+/** 一次导出最多取多少份答卷（防止把服务端内存打爆） */
+const EXPORT_MAX_ROWS = 200000;
+/** 分批读库的批大小 */
+const EXPORT_BATCH_SIZE = 200;
 
 @Injectable()
 export class DownloadTaskService {
@@ -31,6 +36,20 @@ export class DownloadTaskService {
     private readonly logger: Logger,
   ) {}
 
+  /** 各格式的扩展名与 Content-Type */
+  private static readonly FORMAT_META: Record<
+    string,
+    { ext: string; mimetype: string }
+  > = {
+    xlsx: {
+      ext: 'xlsx',
+      mimetype:
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    },
+    csv: { ext: 'csv', mimetype: 'text/csv; charset=utf-8' },
+    sav: { ext: 'sav', mimetype: 'application/x-spss-sav' },
+  };
+
   async createDownloadTask({
     surveyId,
     responseSchema,
@@ -44,7 +63,9 @@ export class DownloadTaskService {
     creator: string;
     params: any;
   }) {
-    const filename = `${responseSchema.title}-${params.isMasked ? '脱敏' : '原'}回收数据-${moment().format('YYYYMMDDHHmmss')}.xlsx`;
+    const format = params.format || 'xlsx';
+    const meta = DownloadTaskService.FORMAT_META[format] || DownloadTaskService.FORMAT_META.xlsx;
+    const filename = `${responseSchema.title}-${params.isMasked ? '脱敏' : '原'}回收数据-${moment().format('YYYYMMDDHHmmss')}.${meta.ext}`;
     const downloadTask = this.downloadTaskRepository.create({
       surveyId,
       surveyPath: responseSchema.surveyPath,
@@ -53,6 +74,7 @@ export class DownloadTaskService {
       creator,
       params: {
         ...params,
+        format,
         title: responseSchema.title,
       },
       filename,
@@ -153,10 +175,84 @@ export class DownloadTaskService {
     }
   }
 
+  /**
+   * 把答卷摊平成「表头 + 行」。
+   * 所有格式共用这一份数据 —— 不会出现 Excel 与 CSV 列不一致。
+   */
+  private async buildExportTable({
+    surveyId,
+    responseSchema,
+    onlyValid,
+  }: {
+    surveyId: string;
+    responseSchema: ResponseSchema;
+    onlyValid: boolean;
+  }): Promise<ExportTable> {
+    const head: string[] = [];
+    const rows: (string | number)[][] = [];
+    let pageIndex = 0;
+
+    while (rows.length < EXPORT_MAX_ROWS) {
+      pageIndex++;
+      const { listHead, listBody } =
+        await this.dataStatisticService.getDataTable({
+          surveyId,
+          pageNum: pageIndex,
+          pageSize: EXPORT_BATCH_SIZE,
+          responseSchema,
+          onlyValid,
+        });
+
+      if (head.length === 0) {
+        for (const item of listHead) {
+          // 表头可能是富文本，去掉标签
+          const $ = load(item.title);
+          head.push($.text() || String(item.title));
+        }
+        // 补上固定列
+        head.push('提交时间', '作答用时(秒)');
+      }
+
+      if (!listBody.length) {
+        break;
+      }
+
+      for (const bodyItem of listBody) {
+        const row: (string | number)[] = [];
+        for (const headItem of listHead) {
+          const field = headItem.field;
+          const val = get(bodyItem, field, '');
+          if (typeof val === 'string') {
+            const $ = load(val);
+            row.push($.text() || val);
+          } else {
+            row.push(val);
+          }
+        }
+        row.push(
+          String(bodyItem.createdAt ?? ''),
+          String(bodyItem.diffTime ?? ''),
+        );
+        rows.push(row);
+      }
+
+      if (listBody.length < EXPORT_BATCH_SIZE) {
+        break;
+      }
+    }
+
+    if (head.length === 0) {
+      // 没有题目的时候也要给出至少能打开的表格
+      head.push('提交时间', '作答用时(秒)');
+    }
+
+    return { head, rows };
+  }
+
   async handleDownloadTask({ taskInfo }) {
     try {
       // 更新任务状态为计算中
-      const updateRes = await this.downloadTaskRepository.updateOne(
+      await this.downloadTaskRepository.updateOne(
         {
           _id: taskInfo._id,
         },
@@ -168,64 +264,40 @@ export class DownloadTaskService {
         },
       );
 
-      this.logger.info(JSON.stringify(updateRes));
-
-      // 开始计算任务
       const surveyId = taskInfo.surveyId;
+      const params = (taskInfo.params as any) || {};
+      const format: string = params.format || 'xlsx';
+      const onlyValid: boolean =
+        typeof params.onlyValid === 'boolean' ? params.onlyValid : true;
+      const meta =
+        DownloadTaskService.FORMAT_META[format] ||
+        DownloadTaskService.FORMAT_META.xlsx;
+
       const responseSchema =
         await this.responseSchemaService.getResponseSchemaByPageId(surveyId);
-      const where = {
-        pageId: surveyId,
-      };
-      const total = await this.surveyResponseRepository.count(where);
-      const pageSize = 200;
-      const pageTotal = Math.ceil(total / pageSize);
-      const xlsxHead = [];
-      const xlsxBody = [];
-      for (let pageIndex = 1; pageIndex <= pageTotal; pageIndex++) {
-        const { listHead, listBody } =
-          await this.dataStatisticService.getDataTable({
-            surveyId,
-            pageNum: pageIndex,
-            pageSize,
-            responseSchema,
-          });
-        if (xlsxHead.length === 0) {
-          for (const item of listHead) {
-            const $ = load(item.title);
-            const text = $.text();
-            xlsxHead.push(text);
-          }
-        }
-        for (const bodyItem of listBody) {
-          const bodyData = [];
-          for (const headItem of listHead) {
-            const field = headItem.field;
-            const val = get(bodyItem, field, '');
-            if (typeof val === 'string') {
-              const $ = load(val);
-              const text = $.text();
-              bodyData.push(text);
-            } else {
-              bodyData.push(val);
-            }
-          }
-          xlsxBody.push(bodyData);
-        }
+      const table = await this.buildExportTable({
+        surveyId,
+        responseSchema,
+        onlyValid,
+      });
+
+      let buffer: Buffer;
+      if (format === 'csv') {
+        buffer = toCsv(table);
+      } else if (format === 'sav') {
+        buffer = toSav(table);
+      } else {
+        buffer = toXlsx(table);
       }
-      const xlsxData = [xlsxHead, ...xlsxBody];
-      const buffer = await xlsx.build([
-        { name: 'sheet1', data: xlsxData, options: {} },
-      ]);
 
       const file: Express.Multer.File = {
         fieldname: 'file',
         originalname: taskInfo.filename,
         encoding: '7bit',
-        mimetype: 'application/octet-stream',
+        mimetype: meta.mimetype,
         filename: taskInfo.filename,
         size: buffer.length,
-        buffer: buffer,
+        buffer,
         stream: null,
         destination: null,
         path: '',
@@ -237,8 +309,7 @@ export class DownloadTaskService {
         filename: taskInfo.filename,
       });
 
-      // 更新计算结果
-      const updateFinishRes = await this.downloadTaskRepository.updateOne(
+      await this.downloadTaskRepository.updateOne(
         {
           _id: taskInfo._id,
         },
@@ -252,7 +323,9 @@ export class DownloadTaskService {
           },
         },
       );
-      this.logger.info(JSON.stringify(updateFinishRes));
+      this.logger.info(
+        `导出完成 taskId=${taskInfo._id.toString()} format=${format} rows=${table.rows.length}`,
+      );
     } catch (error) {
       await this.downloadTaskRepository.updateOne(
         {

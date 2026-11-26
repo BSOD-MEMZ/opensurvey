@@ -105,6 +105,8 @@ describe('DownloadTaskService', () => {
         creator: mockParams.creator,
         params: {
           ...mockParams.params,
+          // 现在导出任务会显式写入格式（xlsx / csv / sav）
+          format: 'xlsx',
           title: mockParams.responseSchema.title,
         },
         filename: expect.any(String),
@@ -295,8 +297,14 @@ describe('DownloadTaskService', () => {
       expect(
         responseSchemaService.getResponseSchemaByPageId,
       ).toHaveBeenCalledWith(mockTaskInfo.surveyId);
-      expect(surveyResponseRepository.count).toHaveBeenCalled();
-      expect(dataStatisticService.getDataTable).toHaveBeenCalled();
+      // 验证获取数据：现在按批分页取（不再一次性 count + 全量查），
+      // 三种导出格式共用这一份「表头 + 行」
+      expect(dataStatisticService.getDataTable).toHaveBeenCalledWith(
+        expect.objectContaining({
+          surveyId: mockTaskInfo.surveyId,
+          onlyValid: expect.any(Boolean),
+        }),
+      );
 
       // 验证文件上传
       expect(fileService.upload).toHaveBeenCalledWith({
