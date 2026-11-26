@@ -8,7 +8,7 @@
                 <div v-if="valList[i]" class="select-input-active">{{ valList[i].text }}</div>
                 <div v-else class="select-input-placeholder">{{ placeholderList[i].text }}</div>
             </div>
-            <div class="select-input-right"><i-ep-ArrowDown class="arrow-down-icon"/></div>
+            <div class="select-input-right"><i-lucide-chevron-down class="arrow-down-icon"/></div>
           </div>
         </template>
         <template v-else>
@@ -18,7 +18,7 @@
                 <div v-if="valList[i]" class="select-input-active">{{ valList[i].text }}</div>
                 <div v-else class="select-input-placeholder">{{ placeholderList[i].text }}</div>
               </div>
-              <div class="select-input-right"><i-ep-ArrowDown class="arrow-down-icon"/></div>
+              <div class="select-input-right"><i-lucide-chevron-down class="arrow-down-icon"/></div>
             </div>
           </div>
         </template>
@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
     height: 40px;
     background: #FFFFFF;
     border: 1px solid rgba(227,228,232,1);
-    border-radius: 2px;
+    border-radius: var(--sk-r-xs);
     padding: 9px 12px;
     &-placeholder{
       font-size: 14px;

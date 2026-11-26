@@ -214,18 +214,15 @@ export const buttonOptionsDict = Object.freeze({
     label: '更新时间',
     icons: [
       {
-        name: 'el-icon-sort',
         effectValue: '',
         isDefaultValue: true,
         icon: 'sort'
       },
       {
-        name: 'el-icon-sort-up',
         effectValue: 1,
         icon: 'sort-up'
       },
       {
-        name: 'el-icon-sort-down',
         effectValue: -1,
         icon: 'sort-down'
       }
@@ -235,17 +232,14 @@ export const buttonOptionsDict = Object.freeze({
     label: '创建时间',
     icons: [
       {
-        name: 'el-icon-sort',
         effectValue: '',
         icon: 'sort'
       },
       {
-        name: 'el-icon-sort-up',
         effectValue: 1,
         icon: 'sort-up'
       },
       {
-        name: 'el-icon-sort-down',
         effectValue: -1,
         isDefaultValue: true,
         icon: 'sort-down'

@@ -22,13 +22,13 @@ export const useWorkSpaceStore = defineStore('workSpace', () => {
   // 侧栏菜单（原「团队空间」一项已随该功能移除）
   const spaceMenus = ref([
     {
-      icon: 'icon-wodekongjian',
+      icon: 'folder',
       name: '我的空间',
       id: MenuType.PersonalGroup,
       children: []
     },
     {
-      icon: 'icon-huishouzhan',
+      icon: 'trash',
       name: '回收站',
       id: MenuType.RecycleBin,
       count: 0,

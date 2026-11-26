@@ -12,14 +12,14 @@
       <div class="step-container">
         <div class="step-header">   
           <div class="step-number-icon-container">
-              <i class="iconfont icon-xuhao1 step-number-icon"></i>
+              <span class="step-number">1</span>
           </div>
           <span class="step-title">下载Excel模版，按照模版格式要求在Excel中编辑题目</span>
         </div>
         <div class="step-body1">
           <a href="/public/excel_survey_template.xlsx" download="Excel导入模板.xlsx" class="download-link">
             <el-button type="primary" class="download-button">
-              <i class="iconfont icon-xiazai button-icon"></i>
+              <LucideIcon name="download" class="button-icon" />
               <span class="download-button-text">下载Excel模版</span>
             </el-button>
           </a>
@@ -30,7 +30,7 @@
       <div class="step-container">
         <div class="step-header">
           <div class="step-number-icon-container">
-              <i class="iconfont icon-xuhao2 step-number-icon"></i>
+              <span class="step-number">2</span>
           </div>
           <span class="step-title">上传编辑好的Excel模版文件</span>
         </div>
@@ -50,7 +50,7 @@
             >
               <div class="custom-upload-area">
                 <div class="upload-main">
-                  <i class="iconfont icon-shangchuan1 upload-icon"></i>
+                  <LucideIcon name="upload" class="upload-icon" />
                   <span class="upload-text-main">选择上传文件</span>
                 </div>
                 <div class="upload-text-secondary">点击按钮选择本地Excel文件或将其拖至此区域内</div>
@@ -66,7 +66,7 @@
           <template v-else>
             <div class="upload-success-view">
               <div class="success-icon-container">
-                <i class="iconfont icon-shangchuanchenggong success-icon"></i>
+                <LucideIcon name="circle-check" class="success-icon" />
               </div>
               <p class="success-message">上传成功</p>
             </div>
@@ -102,7 +102,7 @@
   >
     <template #header>
       <div class="error-dialog-header">
-        <el-icon class = "warning-icon"><WarningFilled /></el-icon>
+        <i-lucide-triangle-exclamation-point class="warning-icon" />
         <span class="error-dialog-header-text">异常提示</span>
       </div>
     </template>
@@ -114,7 +114,7 @@
       <div class="dialog-footer error-dialog-footer">
         <a href="/public/excel_survey_template.xlsx" download="问卷题目Excel导入模板.xlsx" class="download-link">
           <el-button type="default" plain class="download-button">
-            <i class="iconfont icon-xiazai button-icon"></i>
+            <LucideIcon name="download" class="button-icon" />
             <span class="download-button-text">下载Excel模版</span>
           </el-button>
         </a>
@@ -125,9 +125,10 @@
 </template>
 
 <script lang="ts" setup>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref } from 'vue'
 import { ElMessage, ElDialog, ElButton, ElIcon} from 'element-plus'
-import { WarningFilled } from '@element-plus/icons-vue'
+
 import axios from 'axios'
 import type { UploadFile, UploadUserFile, UploadInstance } from 'element-plus'
 import { getMultiOptionByText } from "@/materials/questions/common/utils";
@@ -397,7 +398,7 @@ const handleshowCreateFormExcelImport = () => {
 .download-button {
   background: #FFFFFF;
   border: 1px solid var(--primary-color);
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
   color:var(--primary-color)
 }
 
@@ -434,7 +435,7 @@ const handleshowCreateFormExcelImport = () => {
   align-items: center;
   justify-content: center;
   border: 1px dashed #dcdfe6;
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
   background-color:#F6F7F9;;
   min-height: 180px;
 }
@@ -512,7 +513,7 @@ const handleshowCreateFormExcelImport = () => {
   box-sizing: border-box;
   background-color: #F6F7F9;
   border: 1px dashed #dcdfe6;
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
   min-height: 180px;
 }
 

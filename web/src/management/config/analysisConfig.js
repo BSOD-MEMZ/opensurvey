@@ -34,24 +34,36 @@ export const questionChartsConfig = {
 export const analysisTypeMap = {
   dataTable: 'dataTable',
   separateStatistics: 'separateStatistics',
-  responseManage: 'responseManage'
+  responseManage: 'responseManage',
+  crossAnalysis: 'crossAnalysis',
+  aiInsight: 'aiInsight'
 }
 
 export const analysisType = [
   {
     value: analysisTypeMap.dataTable,
     label: '数据列表',
-    icon: 'icon-shujuliebiao'
+    icon: 'table'
   },
   {
     value: analysisTypeMap.separateStatistics,
     label: '分题统计',
-    icon: 'icon-fentitongji'
+    icon: 'chart-column'
   },
   {
     value: analysisTypeMap.responseManage,
     label: '答卷管理',
-    icon: 'icon-wodekongjian'
+    icon: 'folder'
+  },
+  {
+    value: analysisTypeMap.crossAnalysis,
+    label: '交叉分析',
+    icon: 'grid-3x3'
+  },
+  {
+    value: analysisTypeMap.aiInsight,
+    label: 'AI 洞察',
+    icon: 'sparkles'
   }
 ]
 

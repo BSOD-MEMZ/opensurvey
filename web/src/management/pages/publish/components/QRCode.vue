@@ -10,7 +10,7 @@
         <img :src="qRCodeImg" width="120" height="120" />
         <template #reference>
           <el-button>
-            <i style="font-size: 24px" class="iconfont icon-erweima"></i>
+            <LucideIcon name="qr-code" size="24" />
           </el-button>
         </template>
       </el-popover>
@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, watch, computed, nextTick } from 'vue'
 
 import QRCode from 'qrcode'

@@ -231,9 +231,8 @@ const getToolConfig = (row) => {
     { key: 'analysis', label: '数据' },
     { key: 'release', label: '投放' },
     { key: QOP_MAP.EDIT, label: '重命名' },
-    // 复制原来和删除共用垃圾桶图标，容易误认为会删问卷
-    { key: QOP_MAP.COPY, label: '复制', icon: 'icon-fuzhi' },
-    { key: 'delete', label: '删除', icon: 'icon-shanchu' }
+    { key: QOP_MAP.COPY, label: '复制' },
+    { key: 'delete', label: '删除' }
   ]
 
   const canPause =

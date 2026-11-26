@@ -7,7 +7,7 @@
       :placeholder="placeholder"
     >
       <template #suffix>
-        <i-ep-search @click="onSearch" class="el-input__icon" />
+        <i-lucide-search @click="onSearch" class="el-input__icon" />
       </template>
     </el-input>
   </div>
@@ -49,7 +49,7 @@ export default {
     padding: 0 25px;
     font-size: 12px;
     background: #ffffff;
-    border-radius: 18px;
+    border-radius: var(--sk-r-lg);
     &:focus {
       border-color: $primary-color;
     }

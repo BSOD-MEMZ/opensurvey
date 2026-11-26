@@ -1,9 +1,11 @@
 import axios from './base'
 
-export const createDownloadTask = ({ surveyId, isMasked }) => {
+export const createDownloadTask = ({ surveyId, isMasked, format = 'xlsx', onlyValid = true }) => {
   return axios.post('/downloadTask/createTask', {
     surveyId,
-    isMasked
+    isMasked,
+    format,
+    onlyValid
   })
 }
 

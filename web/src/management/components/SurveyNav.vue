@@ -4,7 +4,7 @@
     原来这些入口散落在「左侧竖排图标栏(LeftMenu)」和「编辑器顶部栏(ModuleNavbar)」两处，
     现在合并成一条横向顶栏，页面里只剩「全局顶栏 + 这条」两层。
   -->
-  <div class="survey-nav">
+  <div class="survey-nav sk-topbar">
     <div class="survey-nav__left">
       <SekaiBackButton size="sm" plain title="返回问卷列表" @click="onBack" />
       <span v-if="title" class="survey-nav__title" :title="title">{{ title }}</span>
@@ -14,7 +14,7 @@
       <a
         v-for="tab in tabs"
         :key="tab.text"
-        class="survey-nav__tab"
+        class="sk-navtab"
         :class="{ 'is-active': isActiveTab(tab) }"
         :href="tabHref(tab)"
         @click.prevent="goTab(tab)"
@@ -112,21 +112,7 @@ const title = computed(() => {
 
 <style lang="scss" scoped>
 .survey-nav {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-  height: 56px;
-  padding: 0 20px;
-  /* 与 LeftMenu 同一套玻璃质感，别在渐变背景上压一整块死白 */
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(230, 233, 242, 0.9);
-  z-index: 50;
-
+  /* 几何来自全局 .sk-topbar（高度 / 毛玻璃 / 下边框 / 内边距），这里只排内容 */
   &__left {
     display: flex;
     align-items: center;
@@ -138,7 +124,7 @@ const title = computed(() => {
   &__title {
     font-size: 14px;
     font-weight: 500;
-    color: #444466;
+    color: var(--sk-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -149,28 +135,6 @@ const title = computed(() => {
     align-items: center;
     gap: 6px;
     flex: 0 0 auto;
-  }
-
-  &__tab {
-    padding: 6px 16px;
-    font-size: 14px;
-    line-height: 1.4;
-    color: #5d5d80;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: color 0.16s ease, background-color 0.16s ease;
-
-    &:hover {
-      color: #2fa596;
-      background: rgba(119, 238, 221, 0.16);
-    }
-
-    &.is-active {
-      color: #1f8a7d;
-      font-weight: 700;
-      background: rgba(119, 238, 221, 0.26);
-    }
   }
 
   &__actions {

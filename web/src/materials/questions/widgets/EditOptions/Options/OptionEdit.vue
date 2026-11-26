@@ -9,7 +9,7 @@
     >
       <template #item="{ element, index }">
         <div class="draggdiv dragg-handle">
-          <span class="drag-handle qicon qicon-tuodong"></span>
+          <LucideIcon name="grip-vertical" class="drag-handle" />
           <div class="input-box">
             <RichEditor
               :needUploadImage="true"
@@ -18,7 +18,7 @@
             />
           </div>
 
-          <i-ep-circlePlus
+          <i-lucide-circle-plus
             v-if="isShowOperation"
             class="opt-btn-icon"
             @click="onAddOption(index)"
@@ -30,7 +30,7 @@
             content="删除"
             placement="top"
           >
-            <i-ep-remove @click="deleteOption(index)" class="opt-btn-icon delete" />
+            <i-lucide-minus @click="deleteOption(index)" class="opt-btn-icon delete" />
           </el-tooltip>
         </div>
       </template>
@@ -39,6 +39,7 @@
 </template>
 
 <script>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import draggable from 'vuedraggable'
 import { cloneDeep as _cloneDeep } from 'lodash-es'
 import RichEditor from '@/common/Editor/RichEditor.vue'
@@ -144,7 +145,7 @@ export default {
         margin-left: 5px;
         background-color: #fff;
         border: 1px solid #e3e4e6;
-        border-radius: 2px;
+        border-radius: var(--sk-r-xs);
       }
 
       .opt-btn-icon {

@@ -138,7 +138,7 @@ const onImageSuccess = (res: any, index: number) => {
       width: 56px;
       height: 56px;
       border: 1px dashed #cfd6e6;
-      border-radius: 8px;
+      border-radius: var(--sk-r-sm);
       overflow: hidden;
       display: flex;
       align-items: center;

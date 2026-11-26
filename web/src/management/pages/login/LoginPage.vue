@@ -310,7 +310,7 @@ const submitForm = () => {
     max-width: 100%;
     padding: 36px 44px 32px;
     background: #fff;
-    border-radius: 16px;
+    border-radius: var(--sk-r-lg);
     box-shadow: 0 12px 40px rgba(68, 68, 102, 0.16);
   }
 
@@ -319,7 +319,7 @@ const submitForm = () => {
     gap: 4px;
     padding: 4px;
     background: #f4f6fb;
-    border-radius: 999px;
+    border-radius: var(--sk-r-pill);
   }
 
   .mode-btn {
@@ -329,7 +329,7 @@ const submitForm = () => {
     color: #5d5d80;
     background: transparent;
     border: none;
-    border-radius: 999px;
+    border-radius: var(--sk-r-pill);
     cursor: pointer;
     transition: color 0.16s ease, background-color 0.16s ease;
 
@@ -415,7 +415,7 @@ const submitForm = () => {
     display: inline-block;
     width: 26px;
     height: 6px;
-    border-radius: 8px;
+    border-radius: var(--sk-r-sm);
     background: #e6e9f2;
     flex: none;
   }

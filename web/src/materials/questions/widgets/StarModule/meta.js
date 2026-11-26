@@ -82,13 +82,13 @@ const meta = {
       options: [
         {
           label: [1, 2, 3, 4, 5]
-            .map(() => `<i class='qicon qicon-xingxing' style='margin-right: 4px;'></i>`)
+            .map(() => `<i class='lu-glyph lu-star' style='margin-right: 4px;'></i>`)
             .join(''),
           value: 'star'
         },
         {
           label: [1, 2, 3, 4, 5]
-            .map(() => `<i class='qicon qicon-aixin' style='margin-right: 4px;'></i>`)
+            .map(() => `<i class='lu-glyph lu-heart' style='margin-right: 4px;'></i>`)
             .join(''),
           value: 'love'
         },

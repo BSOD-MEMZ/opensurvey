@@ -136,8 +136,42 @@ const routes: RouteRecordRaw[] = [
           needLogin: true,
         },
         component: () => import('../pages/analysis/pages/ResponseManagePage.vue')
+      },
+      {
+        path: analysisTypeMap.crossAnalysis,
+        name: analysisTypeMap.crossAnalysis,
+        meta: {
+          needLogin: true,
+        },
+        component: () => import('../pages/analysis/pages/CrossAnalysisPage.vue')
+      },
+      {
+        path: analysisTypeMap.aiInsight,
+        name: analysisTypeMap.aiInsight,
+        meta: {
+          needLogin: true,
+        },
+        component: () => import('../pages/analysis/pages/AiInsightPage.vue')
       }
     ]
+  },
+  {
+    // 操作日志（审计）：按问卷看「谁在什么时候改了什么」
+    path: '/survey/:id/audit',
+    name: 'auditLog',
+    meta: {
+      needLogin: true,
+    },
+    component: () => import('../pages/audit/AuditLogPage.vue')
+  },
+  {
+    // Webhook 推送配置
+    path: '/survey/:id/webhook',
+    name: 'webhook',
+    meta: {
+      needLogin: true,
+    },
+    component: () => import('../pages/webhook/WebhookPage.vue')
   },
   {
     path: '/survey/:id/screen',
@@ -169,6 +203,16 @@ const routes: RouteRecordRaw[] = [
       title: '创建问卷'
     },
     component: () => import('../pages/create/CreatePage.vue')
+  },
+  {
+    // AI 助手设置：填自己的 API Key（全局，不针对某份问卷）
+    path: '/settings/ai',
+    name: 'aiSettings',
+    meta: {
+      needLogin: true,
+      title: 'AI 助手设置'
+    },
+    component: () => import('../pages/ai/AiSettingsPage.vue')
   },
   {
     path: '/login',

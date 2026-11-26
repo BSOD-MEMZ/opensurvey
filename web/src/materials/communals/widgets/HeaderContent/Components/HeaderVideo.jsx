@@ -1,4 +1,5 @@
 import { defineComponent, computed } from 'vue'
+import IconPlay from '~icons/lucide/play'
 
 export default defineComponent({
   name: 'HeaderVideo',
@@ -54,7 +55,7 @@ export default defineComponent({
                 class="video-modal"
                 style={`background-image:url(${this.attributeVideo.poster})`}
               ></div>
-              <div class="iconfont icon-kaishi play-icon" onClick={this.play}></div>
+              <div class="play-icon" onClick={this.play}><IconPlay /></div>
             </>
           ) : (
             ''

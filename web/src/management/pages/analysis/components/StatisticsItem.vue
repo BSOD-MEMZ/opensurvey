@@ -206,7 +206,7 @@ onMounted(() => {
       margin-left: 8px;
       color: var(--sk-teal-ink, #1f8a7d);
       background-color: #e4fcf8;
-      border-radius: 999px;
+      border-radius: var(--sk-r-pill);
       padding: 2px 10px;
       font-weight: 600;
     }

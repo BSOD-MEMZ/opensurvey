@@ -69,7 +69,7 @@ ${origin}/render/${path}?ch=poster&from=campus
   pre {
     background-color: #f5f5f5;
     padding: 10px;
-    border-radius: 5px;
+    border-radius: var(--sk-r-xs);
     overflow-x: auto;
   }
   

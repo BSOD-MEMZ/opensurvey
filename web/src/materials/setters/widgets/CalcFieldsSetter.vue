@@ -100,7 +100,7 @@ const toggle = (item: { field: string; label: string }) => {
       line-height: 20px;
       color: #1f8a7d;
       background: #eafcf9;
-      border-radius: 10px;
+      border-radius: var(--sk-r);
     }
   }
 

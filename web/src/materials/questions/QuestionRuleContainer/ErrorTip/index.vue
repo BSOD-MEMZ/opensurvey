@@ -1,7 +1,7 @@
 <template>
   <div :class="['module-err-tip', !!msg ? 'show' : '']">
     <p class="tip-text">
-      <span class="qicon qicon-tishi"></span>
+      <i-lucide-info class="err-icon" aria-hidden="true" />
       <span class="err-msg">{{ msg }}</span>
     </p>
   </div>
@@ -32,10 +32,12 @@ export default {
     padding: 0.16rem 0 0.2rem 0;
   }
 
-  .qicon-tishi {
-    font-size: 0.2rem;
-    color: red;
-    padding-right: 0.1rem;
+  .err-icon {
+    width: 0.2rem;
+    height: 0.2rem;
+    margin-right: 0.1rem;
+    color: $error-color;
+    vertical-align: -0.03rem;
   }
 
   &:not(.show) {
@@ -45,10 +47,8 @@ export default {
     opacity: 0;
     height: 0;
 
-    .qicon-tishi {
-      font-size: 0;
-      color: transparent;
-      padding-right: 0.1rem;
+    .err-icon {
+      display: none;
     }
   }
 

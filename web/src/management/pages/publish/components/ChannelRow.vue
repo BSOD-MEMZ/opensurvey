@@ -11,7 +11,7 @@
       <div class="operate-btn-group">
         <el-tooltip class="item" effect="dark" content="在新页面打开" placement="top">
           <a class="cru-suffix j-open" @click="handleOpenPage(normalizationURL(data))">
-            <i class="font23 iconfont icon-jinru"></i>
+            <LucideIcon name="arrow-right" class="font23" />
           </a>
         </el-tooltip>
         <el-tooltip class="item" effect="dark" content="复制链接" placement="top">
@@ -19,7 +19,7 @@
             class="cru-suffix j-copy"
             @click="handleCopy"
           >
-            <i class="font23 iconfont icon-fuzhi"></i>
+            <LucideIcon name="copy" class="font23" />
           </a>
         </el-tooltip>
         <QRCode class="cru-suffix" :url="url" />
@@ -29,6 +29,7 @@
 </template>
 
 <script setup lang="ts">
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import copy from 'copy-to-clipboard'
 import { ElMessage } from 'element-plus'
 import 'element-plus/theme-chalk/src/message.scss'

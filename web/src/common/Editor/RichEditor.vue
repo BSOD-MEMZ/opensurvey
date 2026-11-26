@@ -165,7 +165,7 @@ onBeforeMount(() => {
 }
 
 .border {
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
 
   &:hover {
     box-shadow: 0 0 4px 0 rgb(255 192 62 / 36%);

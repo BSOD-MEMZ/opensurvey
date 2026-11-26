@@ -10,7 +10,7 @@
           :key="item.value"
           :to="{ name: item.value }"
         >
-          <i class="iconfont" :class="item.icon"></i>
+          <LucideIcon :name="item.icon" class="tab-icon" />
           <span>{{ item.label }}</span>
         </router-link>
         <!-- 去掉 target="_blank"：同页打开后按返回就能回到统计，不再丢上下文 -->
@@ -18,8 +18,22 @@
           class="analysis-tabs__screen"
           :to="{ name: 'screenPage', params: { id: route.params.id } }"
         >
-          <i-ep-monitor class="screen-icon" />
+          <i-lucide-monitor class="screen-icon" />
           <span>数据大屏</span>
+        </router-link>
+        <router-link
+          class="analysis-tabs__screen"
+          :to="{ name: 'auditLog', params: { id: route.params.id } }"
+        >
+          <i-lucide-scroll-text class="screen-icon" />
+          <span>操作日志</span>
+        </router-link>
+        <router-link
+          class="analysis-tabs__screen"
+          :to="{ name: 'webhook', params: { id: route.params.id } }"
+        >
+          <i-lucide-webhook class="screen-icon" />
+          <span>Webhook</span>
         </router-link>
       </div>
       <div class="content-wrapper">
@@ -30,6 +44,7 @@
 </template>
 
 <script setup>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import TopNav from '@/management/components/TopNav.vue'
@@ -94,7 +109,7 @@ onMounted(() => {
         padding: 8px 0;
         color: #92949d;
 
-        .iconfont {
+        .lucide-icon {
           margin-right: 8px;
         }
       }
@@ -105,7 +120,7 @@ onMounted(() => {
         align-items: center;
         gap: 6px;
         padding: 6px 14px;
-        border-radius: 16px;
+        border-radius: var(--sk-r-lg);
         font-size: 13px;
         color: #2fa596;
         background: #eafcf9;

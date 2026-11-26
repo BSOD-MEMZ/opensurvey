@@ -1,23 +1,23 @@
 <template>
   <div class="left-side">
     <div class="main">
-      <nav-header :box-shadow="false" />
       <div class="new-title">请选择创建的问卷类型</div>
       <ul class="new-cardList">
         <li
           v-for="item in renderData"
           class="list-item"
           :key="item.type"
+          :class="{ 'is-selected': selectType === item.type }"
           @click="handleSelectType(item.type)"
         >
-          <div class="selected-border" v-if="selectType === item.type" />
-          <img class="img" :src="item.img" alt="类别图片" />
+          <span class="icon-tile">
+            <component :is="ICON_MAP[item.type]" class="icon-tile__glyph" />
+          </span>
           <div class="container">
-            <div class="title-container">
-              <p class="title">{{ item.title }}</p>
-            </div>
+            <p class="title">{{ item.title }}</p>
             <p class="desc">{{ item.desc }}</p>
           </div>
+          <i-lucide-check class="check-mark" />
         </li>
       </ul>
     </div>
@@ -25,10 +25,13 @@
 </template>
 
 <script setup lang="ts">
-import NavHeader from './NavHeader.vue'
-
-import { SURVEY_TYPE_LIST } from '../types'
 import { computed } from 'vue'
+import { SURVEY_TYPE_LIST } from '../types'
+// 图标统一 Lucide：原来这 3 个是 webp 位图（青绿圆底），
+// 与全站的线性图标语言不一致，这里换成同一套描边图标
+import IconFileText from '~icons/lucide/file-text'
+import IconVote from '~icons/lucide/vote'
+import IconClipboardCheck from '~icons/lucide/clipboard-check'
 
 interface Props {
   selectType?: string
@@ -45,26 +48,37 @@ const handleSelectType = (selectType: string) => {
 }
 
 const renderData = computed(() => SURVEY_TYPE_LIST)
+
+const ICON_MAP: Record<string, any> = {
+  normal: IconFileText,
+  nps: IconClipboardCheck,
+  vote: IconVote,
+  register: IconClipboardCheck
+}
 </script>
 
 <style lang="scss" scoped>
 .left-side {
   position: relative;
   height: 100%;
+  overflow-y: auto;
   width: 575px;
-  background: $background-color-light;
+  /* 与右侧表单同一块底色，中间只留一道淡分隔线，不再压一整块死白 */
+  background: transparent;
 
   .main {
     width: 560px;
-    height: 100%;
-    box-shadow: 4px 0 12px 0 rgba(74, 76, 91, 0.08);
+    min-height: 100%;
+    box-sizing: border-box;
+    padding: 48px 24px 48px 64px;
+    border-right: 1px solid var(--sk-line);
 
     .new-title {
-      color: $font-color-title;
-      font-family: PingFangSC-Medium;
+      color: var(--sk-ink);
       font-size: 24px;
+      font-weight: 700;
       letter-spacing: 0;
-      margin: 45px 0 36px 64px;
+      margin: 0 0 32px;
     }
   }
 }
@@ -72,62 +86,100 @@ const renderData = computed(() => SURVEY_TYPE_LIST)
 .new-cardList {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  gap: 12px;
 
   .list-item {
-    width: 476px;
-    height: 92px;
-    margin-bottom: 16px;
-    border-radius: 2px;
-    padding: 33px 0;
     position: relative;
-    cursor: pointer;
     display: flex;
     align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 16px 20px;
     box-sizing: border-box;
+    border: 1px solid var(--sk-line);
+    /* 原来写 2px，跟站内胶囊按钮/12px 输入框完全不在一个体系里 */
+    border-radius: var(--sk-r-lg);
+    background: var(--sk-surface);
+    box-shadow: var(--sk-shadow-sm);
+    cursor: pointer;
+    transition:
+      border-color var(--sk-dur) var(--sk-ease),
+      box-shadow var(--sk-dur) var(--sk-ease),
+      transform var(--sk-dur) var(--sk-ease),
+      background-color var(--sk-dur) var(--sk-ease);
 
-    .selected-border {
-      position: absolute;
-      left: -1px;
-      top: -1px;
-      right: -1px;
-      bottom: -1px;
-      border: 2px solid $primary-color;
-      border-radius: 2px;
-      background-color: $primary-color-light;
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--sk-shadow);
+      border-color: rgba(119, 238, 221, 0.7);
     }
 
-    .img {
-      margin-left: 24px;
-      width: 51px;
-      height: 49px;
-      // border: 1px solid #FFD166;
-      background-color: $primary-color-hover;
-      border-radius: 100%;
-      z-index: 1;
+    &.is-selected {
+      border-color: var(--sk-teal-mid);
+      background: rgba(119, 238, 221, 0.1);
+      box-shadow: var(--sk-ring), var(--sk-shadow-sm);
+
+      .icon-tile {
+        background: var(--sk-teal);
+        color: #2f3a5c;
+      }
+
+      .check-mark {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .icon-tile {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border-radius: var(--sk-r-sm);
+      background: rgba(119, 238, 221, 0.16);
+      color: var(--sk-teal-deep);
+      transition:
+        background-color var(--sk-dur) var(--sk-ease),
+        color var(--sk-dur) var(--sk-ease);
+    }
+
+    .icon-tile__glyph {
+      width: 22px;
+      height: 22px;
     }
 
     .container {
       display: flex;
       flex-direction: column;
-      margin-left: 25px;
-      z-index: 1;
-
-      .title-container {
-        display: flex;
-      }
+      gap: 4px;
+      min-width: 0;
     }
 
     .title {
-      color: $font-color-title;
-      margin-bottom: 8px;
-      font-size: 18px;
-      font-family: PingFangSC-Regular;
+      color: var(--sk-ink);
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.3;
     }
 
     .desc {
       font-size: 12px;
-      color: $font-color;
+      line-height: 1.5;
+      color: var(--sk-ink-3);
+    }
+
+    .check-mark {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      margin-left: auto;
+      color: var(--sk-teal-ink);
+      opacity: 0;
+      transform: scale(0.7);
+      transition:
+        opacity var(--sk-dur) var(--sk-ease),
+        transform var(--sk-dur) var(--sk-ease);
     }
   }
 }

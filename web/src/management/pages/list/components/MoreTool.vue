@@ -1,6 +1,6 @@
 <template>
   <el-button text type="primary" ref="buttonRef" v-click-outside="onClickOutside">
-    <i class="iconfont icon-gengduo"></i>
+    <LucideIcon name="ellipsis" />
   </el-button>
 
   <el-popover
@@ -26,6 +26,7 @@
   </el-popover>
 </template>
 <script setup>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, unref } from 'vue'
 import { ClickOutside as vClickOutside } from 'element-plus'
 
@@ -84,7 +85,7 @@ const call = (t) => {
     }
   }
 }
-.iconfont {
+.lucide-icon {
   font-size: 20px;
 }
 </style>

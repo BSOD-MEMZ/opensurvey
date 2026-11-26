@@ -1,52 +1,72 @@
 <template>
-  <div class="top-nav">
+  <div class="top-nav sk-topbar">
     <div class="left">
-      <img class="logo-img" src="/imgs/Logo.webp" alt="logo" @click="toSurvey" />
-      <el-menu
-        :default-active="activeMenu"
-        class="el-menu-demo"
-        mode="horizontal"
-        @select="onSelect"
-      >
-        <el-menu-item index="survey">问卷列表</el-menu-item>
-        <el-menu-item index="download">下载中心</el-menu-item>
-      </el-menu>
+      <img class="logo-img" src="/imgs/Logo.webp" alt="OpenSurvey" @click="toSurvey" />
+
+      <nav class="nav-tabs">
+        <a
+          v-for="item in menus"
+          :key="item.name"
+          class="sk-navtab"
+          :class="{ 'is-active': activeMenu === item.name }"
+          @click="onSelect(item.name)"
+        >
+          <component :is="item.icon" class="sk-navtab__icon" />
+          <span>{{ item.text }}</span>
+        </a>
+      </nav>
     </div>
+
     <div class="login-info">
-      您好，{{ userInfo?.username }}
-      <img class="login-info-img" src="/imgs/avatar.webp" />
-      <span class="logout" @click="handleLogout">退出</span>
+      <button type="button" class="ai-entry" title="AI 助手设置" @click="toAiSettings">
+        <i-lucide-sparkles class="sk-navtab__icon" />
+        <span>AI 助手</span>
+      </button>
+      <span class="login-info__name">
+        <i-lucide-user class="sk-navtab__icon" />
+        {{ userInfo?.username }}
+      </span>
+      <img class="login-info-img" src="/imgs/avatar.webp" alt="" />
+      <button type="button" class="logout" @click="handleLogout">
+        <i-lucide-log-out class="sk-navtab__icon" />
+        <span>退出</span>
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '@/management/stores/user'
 import { computed } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
 import { ElMessageBox } from 'element-plus'
+import { useRouter, useRoute } from 'vue-router'
+import { useUserStore } from '@/management/stores/user'
+// 图标统一走 Lucide（unplugin-icons 自动导入，无需注册组件）
+import IconClipboardList from '~icons/lucide/clipboard-list'
+import IconDownload from '~icons/lucide/download'
+
 const router = useRouter()
 const route = useRoute()
 
 const userStore = useUserStore()
-const userInfo = computed(() => {
-  return userStore.userInfo
-})
+const userInfo = computed(() => userStore.userInfo)
+
+const menus = [
+  { name: 'survey', text: '问卷列表', icon: IconClipboardList },
+  { name: 'download', text: '下载中心', icon: IconDownload }
+]
 
 // 之前写的是 default-active-index（Element Plus 里没有这个属性），等于没生效，
-// 结果是菜单永远不高亮当前页。这里改成受控的 default-active。
-const activeMenu = computed(() => {
-  const name = String(route.name || '')
-  if (name === 'download') return 'download'
-  return 'survey'
-})
+// 结果是菜单永远不高亮当前页。现在改成本地计算，与路由名一致。
+const activeMenu = computed(() => (String(route.name || '') === 'download' ? 'download' : 'survey'))
 
-const onSelect = (index: string) => {
-  if (index === activeMenu.value) return
-  router.push({ name: index })
+const onSelect = (name: string) => {
+  if (name === activeMenu.value) return
+  router.push({ name })
 }
 
 const toSurvey = () => router.push({ name: 'survey' })
+
+const toAiSettings = () => router.push({ name: 'aiSettings' })
 
 const handleLogout = async () => {
   try {
@@ -64,62 +84,106 @@ const handleLogout = async () => {
 </script>
 
 <style lang="scss" scoped>
+/* 顶栏几何（高度 / 毛玻璃 / 下边框 / 内边距）来自全局 .sk-topbar，这里只排内容 */
 .top-nav {
-  /* 走玻璃：所有页面（含带 pjsk 渐变背景的编辑器/统计页）都能透出底色 */
-  background: rgba(255, 255, 255, 0.82);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: #4a4c5b;
-  padding: 0 20px;
-  height: 56px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid rgba(230, 233, 242, 0.9);
-  position: relative;
-  z-index: 60;
   .left {
     display: flex;
     align-items: center;
-    width: calc(100% - 200px);
-    .logo-img {
-      width: 90px;
-      height: fit-content;
-      padding-right: 20px;
-      cursor: pointer;
-    }
-    .el-menu {
-      width: 100%;
-      height: 56px;
-      border: none !important;
-      background: transparent;
-      :deep(.el-menu-item) {
-        border: none !important;
-        background: transparent;
-      }
-      :deep(.el-menu-item.is-active) {
-        border-bottom: 2px solid $primary-color !important;
-        color: $primary-color;
-      }
-    }
+    gap: 24px;
+    min-width: 0;
   }
-  .login-info {
+
+  .logo-img {
+    width: 96px;
+    height: auto;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .nav-tabs {
     display: flex;
     align-items: center;
-    .login-info-img {
-      margin-left: 10px;
-      height: 30px;
-      margin-top: -6px;
-    }
+    gap: 6px;
+  }
+}
 
-    .logout {
-      margin-left: 20px;
-    }
+.login-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  font-size: 14px;
+  color: var(--sk-ink-2);
+
+  &__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: var(--sk-ink);
   }
 
-  span {
+  .login-info-img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  /* AI 助手入口：比退出按钮更「重」一点，因为它是个功能入口 */
+  .ai-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 12px;
+    border: 1px solid #cdeee8;
+    border-radius: var(--sk-r-pill);
+    background: #f2fdfb;
+    color: var(--sk-teal-deep);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
-    color: #3fd0bd;
+    transition:
+      background-color var(--sk-dur) var(--sk-ease),
+      border-color var(--sk-dur) var(--sk-ease);
+
+    &:hover {
+      background: #e3f9f5;
+      border-color: #a5e3d8;
+    }
   }
+
+  .logout {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    margin-left: 6px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--sk-r-pill);
+    background: transparent;
+    color: var(--sk-teal-deep);
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--sk-dur) var(--sk-ease),
+      color var(--sk-dur) var(--sk-ease);
+
+    &:hover {
+      background: rgba(119, 238, 221, 0.18);
+      color: var(--sk-teal-ink);
+    }
+  }
+}
+
+.sk-navtab__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 </style>

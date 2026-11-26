@@ -286,7 +286,7 @@ defineExpose({ budget })
 
 .sekai-bg__circle {
   background: currentColor;
-  border-radius: 999px;
+  border-radius: var(--sk-r-pill);
 }
 
 /* 三组漂浮动画：周期与位移各不相同，避免看出规律 */

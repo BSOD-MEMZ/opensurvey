@@ -3,27 +3,18 @@
     <p class="type-title">{{ title }}</p>
     <el-form
       class="new-form"
-      label-position="right"
+      label-position="top"
       ref="ruleForm"
       :model="form"
-      label-width="100px"
       :rules="rules"
       @submit.prevent
     >
       <el-form-item prop="title" label="问卷名称">
-        <el-input
-          v-model="form.title"
-          :class="form.title ? 'nonempty' : 'empty'"
-          placeholder="请输入问卷名称"
-        />
+        <el-input v-model="form.title" placeholder="请输入问卷名称" clearable />
         <p class="form-item-tip">该标题可在打开问卷的浏览器顶部展示</p>
       </el-form-item>
       <el-form-item prop="remark" label="问卷备注">
-        <el-input
-          v-model="form.remark"
-          :class="form.remark ? 'nonempty' : 'empty'"
-          placeholder="请输入备注"
-        />
+        <el-input v-model="form.remark" placeholder="请输入备注" clearable />
         <p class="form-item-tip">备注仅自己可见</p>
       </el-form-item>
       <el-form-item prop="groupId" label="分组" v-if="menuType === MenuType.PersonalGroup">
@@ -76,7 +67,7 @@ const state = reactive({
   },
   canSubmit: true,
   form: {
-    // 同上：默认留空，走 placeholder，别再默认成「问卷调研」
+    // 默认留空，走 placeholder，别再默认成「问卷调研」
     title: '',
     remark: '',
     groupId:
@@ -133,48 +124,51 @@ const submit = () => {
 
 <style lang="scss" scoped>
 .right-side {
-  width: 538px;
-  margin: auto;
-  padding-left: 24px;
-  height: 100%;
-  position: relative;
-  flex-shrink: 0;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px;
 
   .type-title {
-    font-family: PingFangSC-Medium;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 0 32px;
     font-size: 24px;
-    color: $font-color-title;
+    font-weight: 700;
+    color: var(--sk-ink);
     letter-spacing: 0;
-    margin-top: 104px;
-    margin-bottom: 30px;
   }
 }
 
 .new-form {
-  position: relative;
-  right: 20px;
+  width: 100%;
+  max-width: 520px;
 
-  .el-button.el-button--small {
-    height: 32px;
-    margin-right: 10px;
-    border: unset;
-    color: white;
+  :deep(.el-form-item) {
+    margin-bottom: 22px;
+  }
 
-    :deep(span) {
-      font-size: 14px;
-    }
+  :deep(.el-form-item__label) {
+    padding-bottom: 6px;
+    font-size: 13px;
+    line-height: 1.4;
   }
 
   .create-btn {
-    background-color: rgb(63, 208, 189);
-    margin-right: 10px;
+    height: 40px;
+    padding: 0 28px;
+    font-size: 15px;
   }
 }
 
 .form-item-tip {
-  font-family: PingFangSC-Regular;
+  margin-top: 6px;
   font-size: 12px;
-  color: rgb(146, 148, 157);
-  letter-spacing: 0;
+  line-height: 1.5;
+  color: var(--sk-ink-3);
 }
 </style>

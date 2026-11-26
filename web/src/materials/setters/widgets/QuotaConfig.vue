@@ -27,7 +27,7 @@
                 placement="right"
                 content="类似商品库存，表示最多可以被选择多少次；0为无限制；已发布问卷，上限修改时数量不可减小。"
               >
-                <i-ep-questionFilled class="icon-tip" />
+                <i-lucide-circle-question-mark class="icon-tip" />
               </el-tooltip>
             </div>
           </template>
@@ -56,7 +56,7 @@
           placement="right"
           content="勾选后，将不对用户展示剩余配额数量。"
         >
-          <i-ep-questionFilled class="icon-tip" />
+          <i-lucide-circle-question-mark class="icon-tip" />
         </el-tooltip>
       </div>
 

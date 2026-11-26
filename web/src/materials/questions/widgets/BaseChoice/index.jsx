@@ -137,7 +137,7 @@ export default defineComponent({
                           disabled={item.disabled}
                           class={[
                             'item-input',
-                            isChecked(item) ? 'qicon qicon-gouxuan ql-checked-input' : ''
+                            isChecked(item) ? 'lu-checked-input' : ''
                           ]}
                         />
                         <label class={'item-title'} for={`${uiTarget}${this.name}${index}`}>

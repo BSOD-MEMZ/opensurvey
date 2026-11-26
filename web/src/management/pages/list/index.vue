@@ -15,7 +15,7 @@
               @click="onGroupCreate"
               v-if="menuType === MenuType.PersonalGroup && !groupId"
             >
-              <i class="iconfont icon-chuangjian"></i>
+              <LucideIcon name="plus" />
               <span>创建分组</span>
             </el-button>
             <el-button
@@ -24,7 +24,7 @@
               @click="onCreate"
               v-if="groupId"
             >
-              <i class="iconfont icon-chuangjian"></i>
+              <LucideIcon name="plus" />
               <span>创建问卷</span>
             </el-button>
           </div>
@@ -72,19 +72,19 @@
       <div class="create-method-list">
         <div class="create-method-item" @click="toCreate">
           <div class="icon">
-            <i class="iconfont icon-kongbaichuangjian"></i>
+            <LucideIcon name="file-plus" />
           </div>
           <span>空白创建</span>
         </div>
         <div class="create-method-item" @click="openTextImport">
           <div class="icon">
-            <i class="iconfont icon-wenbendaoru"></i>
+            <LucideIcon name="file-text" />
           </div>
           <span>文本导入</span>
         </div>
         <div class="create-method-item" @click="openExcelImport">
           <div class="icon">
-            <i class="iconfont icon-Exceldaoru"></i>
+            <LucideIcon name="file-spreadsheet" />
           </div>
           <span>Excel导入</span>
         </div>
@@ -118,6 +118,7 @@
 </template>
 
 <script setup lang="ts">
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
@@ -425,7 +426,7 @@ const onShowCreateFormExcelImport = () => {
     padding-left: 14px;
     background-color: #f4f6fb;
     border: 1px solid #e6e9f2;
-    border-radius: 12px;
+    border-radius: var(--sk-r);
     cursor: pointer;
     transition: border-color 0.16s ease, background-color 0.16s ease;
     &:hover {
@@ -439,9 +440,9 @@ const onShowCreateFormExcelImport = () => {
       text-align: center;
       background-color: #fff;
       margin-right: 10px;
-      border-radius: 8px;
+      border-radius: var(--sk-r-sm);
       box-shadow: 1px 1px 5px 0 rgba(119, 238, 221, 0.85);
-      .iconfont {
+      .lucide-icon {
         color: $primary-color;
       }
     }

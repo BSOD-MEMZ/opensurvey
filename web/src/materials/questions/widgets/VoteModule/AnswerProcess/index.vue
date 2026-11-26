@@ -44,7 +44,7 @@ export default {
 
 .process-outer {
   position: relative;
-  border-radius: 0.16rem;
+  border-radius: var(--sk-r-sm);
   background: #f5f5f5;
   overflow: hidden;
 
@@ -54,7 +54,7 @@ export default {
     left: 0;
     width: 0;
     height: 100%;
-    border-radius: 0.16rem;
+    border-radius: var(--sk-r-sm);
     background-color: $primary-color;
     transition: width 1s linear;
   }

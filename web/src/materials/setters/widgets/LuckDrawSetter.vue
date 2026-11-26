@@ -51,7 +51,7 @@
                   :headers="{ Authorization: `Bearer ${token}` }"
                   :on-success="(res: any) => onUploadSuccess(res, prize)"
                 >
-                  <i-ep-upload />
+                  <i-lucide-upload />
                 </el-upload>
               </template>
             </el-input>
@@ -213,7 +213,7 @@ const onUploadSuccess = (response: any, prize: LuckPrize) => {
 
 .prize-card {
   border: 1px solid #e6e9f2;
-  border-radius: 10px;
+  border-radius: var(--sk-r);
   padding: 10px;
   background: #fbfcff;
 
@@ -253,7 +253,7 @@ const onUploadSuccess = (response: any, prize: LuckPrize) => {
     place-items: center;
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--sk-r-sm);
     background: #fff;
     border: 1px solid #e6e9f2;
     font-size: 18px;

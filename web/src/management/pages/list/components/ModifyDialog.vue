@@ -170,7 +170,7 @@ export default {
   color: #8a6d3b;
   background: #fdf6ec;
   border: 1px solid #f5e2c4;
-  border-radius: 6px;
+  border-radius: var(--sk-r-xs);
 
   strong {
     color: #b8860b;

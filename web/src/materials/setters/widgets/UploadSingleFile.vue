@@ -16,7 +16,7 @@
         :before-upload="beforeAvatarUpload"
         :on-success="onSuccess"
       >
-        <i-ep-upload />
+        <i-lucide-upload />
       </el-upload>
     </template>
   </el-input>

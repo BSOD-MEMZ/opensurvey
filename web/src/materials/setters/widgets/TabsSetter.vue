@@ -43,7 +43,7 @@ function handleTabClick(item: any) {
 <style lang="scss" scoped>
 .tabs-setter {
   background: #f2f4f7;
-  border-radius: 4px;
+  border-radius: var(--sk-r-xs);
   width: 100%;
   padding: 4px;
 

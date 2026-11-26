@@ -159,7 +159,7 @@ onMounted(async () => {
   flex: 1;
   min-width: 620px;
   background-color: #fff;
-  border-radius: 4px;
+  border-radius: var(--sk-r-xs);
   padding: 30px 30px 80px;
 
   .launch-tip {

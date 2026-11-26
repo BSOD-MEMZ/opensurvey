@@ -11,7 +11,7 @@
         <template #content>
           <div v-plain-text="item.tip"></div>
         </template>
-        <i-ep-questionFilled v-if="item.tip" class="icon-tip" />
+        <i-lucide-circle-question-mark v-if="item.tip" class="icon-tip" />
       </el-tooltip>
     </div>
   </div>

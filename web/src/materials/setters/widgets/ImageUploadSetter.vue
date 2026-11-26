@@ -17,7 +17,7 @@
           :before-upload="beforeUpload"
           :on-success="onSuccess"
         >
-          <i-ep-upload />
+          <i-lucide-upload />
         </el-upload>
       </template>
     </el-input>
@@ -127,7 +127,7 @@ function clear() {
   margin-top: 8px;
   padding: 8px;
   border: 1px solid #e6e9f2;
-  border-radius: 8px;
+  border-radius: var(--sk-r-sm);
   background: #fafbfe;
 }
 
@@ -136,7 +136,7 @@ function clear() {
   width: 100%;
   max-height: 120px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: var(--sk-r-xs);
   background: #fff;
 }
 

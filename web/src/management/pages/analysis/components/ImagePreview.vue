@@ -2,7 +2,7 @@
   <Teleport to="body">
     <Transition>
       <div class="image-preview" v-show="visible">
-        <div class="close-btn" @click="visible = false"><i-ep-close /></div>
+        <div class="close-btn" @click="visible = false"><i-lucide-x /></div>
         <div class="image-con">
           <img :src="props.url" class="image-item" />
         </div>

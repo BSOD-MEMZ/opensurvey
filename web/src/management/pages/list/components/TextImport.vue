@@ -131,7 +131,7 @@ const coypText = (item: { content: string }) => {
 .questionType-example {
   width: 100%;
   border: 1px solid rgba(227,228,232,1);
-  border-radius: 2px;
+  border-radius: var(--sk-r-xs);
   margin-top: 18px;
   padding: 10px;
   .example-title {

@@ -4,7 +4,7 @@
     <el-table-column prop="name" label="投放名称" width="180" >
       <template #default="scope">
         <div class="channel_name">
-          <i :class="['iconfont channel_icon',CHANNEL_TYPE_ICON[scope.row.type as CHANNEL_TYPE] ] "></i>
+          <LucideIcon :name="CHANNEL_TYPE_ICON[scope.row.type as CHANNEL_TYPE]" class="channel_icon" />
           <span>{{ scope.row.name }}</span>
         </div>
       </template>
@@ -25,14 +25,14 @@
     </el-table-column>
     <el-table-column label="操作" :width="320" class-name="table-options">
       <template #default="scope">
-        <el-button type="primary" text :icon="Edit" @click="() => handleRename(scope.row)">重命名</el-button>
+        <el-button type="primary" text :icon="IconPencil" @click="() => handleRename(scope.row)">重命名</el-button>
         <el-button type="primary" text v-if="scope.row.status === 'recycling'" @click="() => handleClose(scope.row._id)">
-          <i class="iconfont icon-icon_guanbi"></i>关闭
+          <LucideIcon name="ban" />关闭
         </el-button>
         <el-button type="primary" text v-else @click="() => handleStart(scope.row._id)">
-          <i class="iconfont icon-icon_qiyong"></i>启用
+          <LucideIcon name="circle-check" />启用
         </el-button>
-        <el-button type="danger" text :icon="Delete" @click="() => handleDelete(scope.row._id)">删除</el-button>
+        <el-button type="danger" text :icon="IconTrash" @click="() => handleDelete(scope.row._id)">删除</el-button>
       </template>
 
     </el-table-column>
@@ -50,12 +50,15 @@
 </template>
 
 <script lang="ts" setup>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref } from 'vue'
 import { ElMessageBox } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { storeToRefs } from 'pinia' 
 import moment from 'moment'
-import { Delete, Edit } from '@element-plus/icons-vue'
+// 图标统一 Lucide
+import IconPencil from '~icons/lucide/pencil'
+import IconTrash from '~icons/lucide/trash'
 
 import { CHANNEL_TYPE_ICON, CHANNEL_TYPE, CHANNEL_STATUS_TEXT, CHANNEL_STATUS } from '@/management/enums/channel'
 import { useChannelStore } from '@/management/stores/channel'

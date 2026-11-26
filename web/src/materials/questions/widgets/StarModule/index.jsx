@@ -64,13 +64,13 @@ export default defineComponent({
       const { starStyle } = props
       switch (starStyle) {
         case 'star':
-          return 'qicon qicon-xingxing'
+          return 'lu-glyph lu-star'
         case 'love':
-          return 'qicon qicon-aixin'
+          return 'lu-glyph lu-heart'
         case 'number':
           return 'number'
         default:
-          return 'qicon qicon-xingxing'
+          return 'lu-glyph lu-star'
       }
     })
     const confirmStar = (num) => {

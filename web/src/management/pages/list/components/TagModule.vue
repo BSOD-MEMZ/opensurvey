@@ -32,7 +32,7 @@ export default {
     font-size: 20px;
     transform-origin: 1px;
     transform: scale(0.5);
-    border-radius: 1px;
+    border-radius: var(--sk-r-xs);
     box-sizing: content-box;
     border: 2px solid $border-color;
     white-space: nowrap;
@@ -44,7 +44,7 @@ export default {
       height: 50%;
       position: absolute;
       background: $normal-color;
-      border-radius: 0px 100px 100px 0px;
+      border-radius: 0 var(--sk-r-pill) var(--sk-r-pill) 0;
       opacity: 0.7;
     }
   }

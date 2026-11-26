@@ -2,7 +2,7 @@
   <el-form-item>
     <template #label v-if="formConfig.label">
       <div v-if="formConfig.label" class="item-label" :style="formConfig.labelStyle">
-        <span class="label" v-plain-text="formConfig.label"><i-ep-questionFilled /></span>
+        <span class="label" v-plain-text="formConfig.label"><i-lucide-circle-question-mark /></span>
 
         <el-tooltip
           v-if="formConfig.tip"
@@ -10,7 +10,7 @@
           :content="formConfig.tip"
           :placement="formConfig.placement || 'right'"
         >
-          <i-ep-questionFilled class="icon-tip" />
+          <i-lucide-circle-question-mark class="icon-tip" />
         </el-tooltip>
       </div>
     </template>

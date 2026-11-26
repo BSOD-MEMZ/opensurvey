@@ -7,16 +7,16 @@
     :aria-label="title"
     @click="emit('click', $event)"
   >
-    <span class="sk-back__icon" aria-hidden="true"></span>
+    <i-lucide-arrow-left class="sk-back__icon" aria-hidden="true" />
   </button>
 </template>
 
 <script setup lang="ts">
 /**
  * pjsk 风格圆形返回按钮。
- * 原型取自 CppSekai 下载页（D:\Dev\xxt85web\support\CppSekai\download.html）的 .back-home：
+ * 原型取自 CppSekai 下载页的 .back-home：
  * 白色圆片 + 柔和光晕，按下时整颗变青绿、图标跟着 currentColor 走。
- * 图标是站长给的 assets/back.png（这里放在 /imgs/icons/back-arrow.png），用 mask 上色。
+ * 图标已统一到 Lucide 的 `arrow-left`（原来是一张 PNG 做 mask，与全站图标不同源）。
  *
  * 只负责"长什么样 + 点一下"；跳到哪儿由父组件决定（@click）。
  */
@@ -57,9 +57,11 @@ const emit = defineEmits<{ (ev: 'click', e: MouseEvent): void }>()
   color: var(--sk-back-fg);
   box-shadow: 0 0 14px rgba(68, 68, 102, 0.3);
   cursor: pointer;
-  transition: background 0.16s cubic-bezier(0.33, 0, 0.2, 1),
+  transition:
+    background 0.16s cubic-bezier(0.33, 0, 0.2, 1),
     color 0.16s cubic-bezier(0.33, 0, 0.2, 1),
-    box-shadow 0.16s cubic-bezier(0.33, 0, 0.2, 1), transform 0.16s cubic-bezier(0.33, 0, 0.2, 1);
+    box-shadow 0.16s cubic-bezier(0.33, 0, 0.2, 1),
+    transform 0.16s cubic-bezier(0.33, 0, 0.2, 1);
 
   &:hover {
     transform: translateY(-1px);
@@ -78,15 +80,9 @@ const emit = defineEmits<{ (ev: 'click', e: MouseEvent): void }>()
   display: block;
   width: var(--sk-back-icon);
   height: var(--sk-back-icon);
-  background-color: currentColor;
-  -webkit-mask-image: url('/imgs/icons/back-arrow.png');
-  mask-image: url('/imgs/icons/back-arrow.png');
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  -webkit-mask-size: contain;
-  mask-size: contain;
+  flex: none;
+  color: currentColor;
+  stroke-width: 2.4;
 }
 
 .sk-back--sm {

@@ -6,10 +6,10 @@ export enum CHANNEL_TYPE {
 	INJECT_MP = "inject_mp",
 }
 export const CHANNEL_TYPE_ICON = {
-  [CHANNEL_TYPE.SHORT_LINK]: 'icon-a-icon_SDK2',
-  [CHANNEL_TYPE.INJECT_WEB]: "icon-icon_qianrushi",
-  [CHANNEL_TYPE.INJECT_APP]: "icon-icon_SDK",
-  [CHANNEL_TYPE.INJECT_MP]: "icon-icon_xiaochengxu",
+  [CHANNEL_TYPE.SHORT_LINK]: 'link',
+  [CHANNEL_TYPE.INJECT_WEB]: 'globe',
+  [CHANNEL_TYPE.INJECT_APP]: 'package',
+  [CHANNEL_TYPE.INJECT_MP]: 'app-window',
 }
 export const CHANNEL_TYPE_TEXT = {
   [CHANNEL_TYPE.SHORT_LINK]: '短链接',

@@ -70,8 +70,7 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss">
-@import url('./styles/icon.scss');
-@import url('../materials/questions/common/css/icon.scss');
+@import url('../materials/questions/common/css/glyphs.scss');
 @import url('./styles/reset.scss');
 @import url('./styles/common.scss');
 @import url('./styles/sekai.scss');

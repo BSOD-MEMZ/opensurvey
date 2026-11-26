@@ -1,12 +1,17 @@
 <template>
-  <div class="new">
-    <TypeList :selectType="selectType" @selectTypeChange="onSelectTypeChange" />
-    <CreateForm :selectType="selectType" />
+  <div class="create-page">
+    <NavHeader />
+
+    <div class="create-body">
+      <TypeList :selectType="selectType" @selectTypeChange="onSelectTypeChange" />
+      <CreateForm :selectType="selectType" />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import NavHeader from './components/NavHeader.vue'
 import TypeList from './components/TypeList.vue'
 import CreateForm from './components/CreateForm.vue'
 
@@ -18,22 +23,20 @@ const onSelectTypeChange = (type: string) => {
 </script>
 
 <style lang="scss" scoped>
-.new {
-  position: relative;
-  min-height: 750px;
+.create-page {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
-  display: flex;
-  background-color: #fff;
+  /* 整页不滚动：顶栏固定，两栏各自滚，避免出现一条贴着窗口边的长滚动条 */
+  overflow: hidden;
+  background-color: var(--sk-surface);
 }
-@media screen and (max-height: 800px) {
-  #new {
-    .new-title {
-      margin-bottom: 33px;
-    }
-    .btn-wrap {
-      margin-top: -10px;
-    }
-  }
+
+/* 顶栏独立占一行（原来它被塞在左侧 560px 栏里，跟列表页的 TopNav 完全两套东西） */
+.create-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
 }
 </style>

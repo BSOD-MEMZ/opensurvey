@@ -19,7 +19,7 @@
         <template #title>
           <div class="title-box">
             <div class="title-content">
-              <i :class="['iconfont', menu.icon]"></i>
+              <LucideIcon :name="menu.icon" class="menu-icon" />
               <span>{{ menu.name }}</span>
             </div>
             <p class="title-total" v-if="menu.id === MenuType.RecycleBin">{{ menu.count }}</p>
@@ -40,7 +40,7 @@
         >
           <template #title>
             <div class="title-content">
-              <i :class="['iconfont', menu.icon]"></i>
+              <LucideIcon :name="menu.icon" class="menu-icon" />
               <span>{{ menu.name }}</span>
             </div>
           </template>
@@ -52,7 +52,7 @@
         >
           <template #title>
             <div class="title-content sub-title main-item" @click.stop="handleMenu(menu.id)">
-              <i :class="['iconfont', menu.icon]"></i>
+              <LucideIcon :name="menu.icon" class="menu-icon" />
               <span>{{ menu.name }}</span>
             </div>
           </template>
@@ -74,6 +74,7 @@
   </el-menu>
 </template>
 <script setup lang="ts">
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref } from 'vue'
 import { type MenuItem } from '@/management/utils/workSpace'
 import { MenuType } from '@/management/utils/workSpace'
@@ -194,7 +195,7 @@ const handleMenu = (id: string) => {
     width: 100%;
   }
 }
-.iconfont {
+.lucide-icon {
   font-size: 16px;
   margin-right: 10px;
   color: #3fd0bd !important;

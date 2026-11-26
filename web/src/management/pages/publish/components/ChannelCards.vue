@@ -9,13 +9,13 @@
     >
       <div class="header">
         <div class="title">
-          <i :class="['iconfont channel_icon',CHANNEL_TYPE_ICON[item as CHANNEL_TYPE] ] "></i>
+          <LucideIcon :name="CHANNEL_TYPE_ICON[item as CHANNEL_TYPE]" class="channel_icon" />
           <span class="name">{{ CHANNEL_TYPE_TEXT[item] }}</span>
           <!-- 未上线的方式直接标出来，别让用户逐个点开才知道不能用 -->
           <span class="badge" v-if="!isAvailable(item)">即将上线</span>
         </div>
         <span class="intro" v-if="item == CHANNEL_TYPE.INJECT_APP" @click="handleIntroOpen">
-          接入说明 <el-icon><ArrowRight /></el-icon>
+          接入说明 <i-lucide-chevron-right class="card-arrow" />
         </span>
       </div>
       <div class="content">
@@ -50,8 +50,9 @@
   </el-dialog>
 </template>   
 <script lang="ts" setup>
+import LucideIcon from '@/common/components/LucideIcon.vue'
 import { ref, computed } from 'vue'
-import { ArrowRight } from '@element-plus/icons-vue'
+
 import { CHANNEL_TYPE_ICON, CHANNEL_TYPE, CHANNEL_TYPE_TEXT } from '@/management/enums/channel'
 import { useChannelStore } from '@/management/stores/channel'
 import { ElMessageBox } from 'element-plus'
@@ -132,7 +133,7 @@ const handleIntroClose = () => {
     margin: 0 20px 20px 0;
     background: #fff;
     border: 1px solid rgba(227,228,232,1);
-    border-radius: 4px;
+    border-radius: var(--sk-r-xs);
     overflow: hidden;
     
     cursor: pointer;
@@ -198,7 +199,7 @@ const handleIntroClose = () => {
       color: #b8860b;
       background: #fdf6ec;
       border: 1px solid #f5e2c4;
-      border-radius: 999px;
+      border-radius: var(--sk-r-pill);
     }
   }
 }
