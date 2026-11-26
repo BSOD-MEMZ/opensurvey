@@ -1,0 +1,230 @@
+/**
+ * AI 能力的公共枚举与「服务商预设」。
+ *
+ * 为什么要有预设：用户自己填 API Key 的时候，最容易被三件事挡住 ——
+ *   1. baseUrl 到底填 https://api.openai.com/v1 还是不带 /v1
+ *   2. Anthropic 和 OpenAI 的报文格式根本不一样（system 是顶层字段 vs 一条消息）
+ *   3. 模型名记不住
+ * 所以这里把常见服务商的协议、地址、模型都内置成预设，用户选一下、只填 Key 即可。
+ *
+ * 但**模型名一定可编辑**：模型迭代太快，写死会在半年后变成 bug。
+ */
+
+/** 调用协议：报文格式，不是服务商 */
+export enum AI_PROTOCOL {
+  /** OpenAI Chat Completions：POST {baseUrl}/chat/completions */
+  OPENAI = 'openai',
+  /** Anthropic Messages：POST {baseUrl}/v1/messages，system 是顶层字段 */
+  ANTHROPIC = 'anthropic',
+}
+
+/** AI 任务类型（用于审计与用量统计） */
+export enum AI_TASK {
+  /** 问卷体检 / 清洗：找错别字、诱导性表述、重复选项、缺失「其他」 */
+  SURVEY_CLEAN = 'survey.clean',
+  /** 数据洞察：把统计结果写成可读的分析结论 */
+  DATA_INSIGHT = 'data.insight',
+  /** 开放题编码：把自由文本归类成主题 */
+  TEXT_CODING = 'text.coding',
+  /** 按主题生成问卷 */
+  SURVEY_GENERATE = 'survey.generate',
+  /** 连通性测试 */
+  PING = 'ping',
+}
+
+export interface AIModelPreset {
+  /** 模型名（可编辑） */
+  id: string;
+  label: string;
+  /** 备注，比如「便宜快」 */
+  hint?: string;
+}
+
+export interface AIProviderPreset {
+  /** 预设 id，落库时只存这个 + 用户改过的字段 */
+  id: string;
+  label: string;
+  protocol: AI_PROTOCOL;
+  /** baseUrl，不含末尾斜杠 */
+  baseUrl: string;
+  /** 是否需要 API Key（本地 Ollama 通常不需要） */
+  keyRequired: boolean;
+  /** 申请 Key 的页面，前端给出可点链接 */
+  keyUrl?: string;
+  /** 模型建议列表 */
+  models: AIModelPreset[];
+  /** 该服务商的额外说明 */
+  note?: string;
+}
+
+/**
+ * 内置预设。
+ *
+ * 地址与协议依据各官方文档：
+ *  - OpenAI：`https://api.openai.com/v1`，POST /chat/completions
+ *  - DeepSeek：`https://api.deepseek.com`，OpenAI 兼容
+ *  - Anthropic：`https://api.anthropic.com`，POST /v1/messages
+ *  - Moonshot Kimi：`https://api.moonshot.cn/v1`，OpenAI 兼容
+ *  - 智谱 GLM：`https://open.bigmodel.cn/api/paas/v4`，OpenAI 兼容
+ *  - 阿里云百炼 Qwen：`https://dashscope.aliyuncs.com/compatible-mode/v1`
+ *  - Ollama 本地：`http://localhost:11434/v1`，OpenAI 兼容，无需 Key
+ */
+export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
+  {
+    id: 'deepseek',
+    label: 'DeepSeek',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: 'https://api.deepseek.com',
+    keyRequired: true,
+    keyUrl: 'https://platform.deepseek.com/api_keys',
+    models: [
+      { id: 'deepseek-chat', label: 'deepseek-chat', hint: '通用对话，便宜' },
+      { id: 'deepseek-reasoner', label: 'deepseek-reasoner', hint: '带推理，慢但准' },
+    ],
+    note: '国内直连较快，价格低，做问卷体检与数据洞察性价比最高。',
+  },
+  {
+    id: 'openai',
+    label: 'OpenAI',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: 'https://api.openai.com/v1',
+    keyRequired: true,
+    keyUrl: 'https://platform.openai.com/api-keys',
+    models: [
+      { id: 'gpt-4o-mini', label: 'gpt-4o-mini', hint: '便宜快' },
+      { id: 'gpt-4o', label: 'gpt-4o' },
+      { id: 'gpt-4.1', label: 'gpt-4.1' },
+      { id: 'gpt-4.1-mini', label: 'gpt-4.1-mini' },
+    ],
+    note: '国内访问可能需要代理，baseUrl 可改成你自己的中转地址。',
+  },
+  {
+    id: 'anthropic',
+    label: 'Anthropic Claude',
+    protocol: AI_PROTOCOL.ANTHROPIC,
+    baseUrl: 'https://api.anthropic.com',
+    keyRequired: true,
+    keyUrl: 'https://console.anthropic.com/settings/keys',
+    models: [
+      { id: 'claude-sonnet-4-5', label: 'claude-sonnet-4-5', hint: '平衡' },
+      { id: 'claude-opus-4-1', label: 'claude-opus-4-1', hint: '最强，贵' },
+      { id: 'claude-haiku-4-5', label: 'claude-haiku-4-5', hint: '最快最便宜' },
+    ],
+    note: '报文格式与 OpenAI 不同（system 是顶层字段），本系统已自动适配。',
+  },
+  {
+    id: 'moonshot',
+    label: 'Moonshot Kimi',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: 'https://api.moonshot.cn/v1',
+    keyRequired: true,
+    keyUrl: 'https://platform.moonshot.cn/console/api-keys',
+    models: [
+      { id: 'moonshot-v1-8k', label: 'moonshot-v1-8k' },
+      { id: 'moonshot-v1-32k', label: 'moonshot-v1-32k', hint: '长问卷够用' },
+    ],
+    note: '中文长文本表现好，适合超长问卷的体检。',
+  },
+  {
+    id: 'zhipu',
+    label: '智谱 GLM',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    keyRequired: true,
+    keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    models: [
+      { id: 'glm-4-flash', label: 'glm-4-flash', hint: '免费额度大' },
+      { id: 'glm-4-plus', label: 'glm-4-plus' },
+    ],
+    note: '注意 baseUrl 是 /api/paas/v4，不是 /v1。',
+  },
+  {
+    id: 'qwen',
+    label: '阿里云百炼 Qwen',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    keyRequired: true,
+    keyUrl: 'https://bailian.console.aliyun.com/',
+    models: [
+      { id: 'qwen-plus', label: 'qwen-plus' },
+      { id: 'qwen-max', label: 'qwen-max' },
+      { id: 'qwen-turbo', label: 'qwen-turbo', hint: '便宜快' },
+    ],
+    note: 'Key 按地域绑定，跨地域调用会 401。',
+  },
+  {
+    id: 'ollama',
+    label: 'Ollama（本地部署）',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: 'http://localhost:11434/v1',
+    keyRequired: false,
+    models: [
+      { id: 'qwen2.5:7b', label: 'qwen2.5:7b' },
+      { id: 'llama3.1:8b', label: 'llama3.1:8b' },
+    ],
+    note: '完全离线，数据不出内网 —— 校园场景最稳妥的选择。不需要 API Key。',
+  },
+  {
+    id: 'custom',
+    label: '自定义（OpenAI 兼容）',
+    protocol: AI_PROTOCOL.OPENAI,
+    baseUrl: '',
+    keyRequired: true,
+    models: [],
+    note: '任何 OpenAI 兼容的网关都行：填到 /v1 那一层，例如 https://your-gateway/v1。',
+  },
+];
+
+/** 各类任务的系统提示词。集中放便于审阅与调整。 */
+export const AI_SYSTEM_PROMPTS: Record<string, string> = {
+  [AI_TASK.SURVEY_CLEAN]: `你是一位资深的问卷设计评审专家，为高校师生审阅问卷。
+你的任务是找出问卷中的具体问题，并给出可直接采用的修改建议。
+
+请重点检查：
+1. 错别字、标点、语句不通顺
+2. 诱导性/倾向性表述（如「您是否赞同这个明显正确的观点」）
+3. 双重问题（一句话问了两件事）
+4. 选项互斥性与穷尽性（是否缺「其他 / 说不清 / 不适用」）
+5. 选项过多或过少、量表刻度不一致
+6. 必答设置不合理（敏感问题强制必答）
+7. 概念重复的题目
+
+严格只输出 JSON，不要任何解释文字，格式：
+{"issues":[{"field":"题目的 field","level":"high|medium|low","type":"typo|leading|double|options|scale|required|duplicate","title":"问题标题（不超过20字）","detail":"具体说明","suggestion":"建议改成什么，尽量给出可直接替换的文案"}],"summary":"一句话总体评价"}`,
+
+  [AI_TASK.DATA_INSIGHT]: `你是一位数据分析顾问，为高校师生解读问卷统计结果。
+根据给出的题目统计与交叉分析结果，写出研究结论。
+
+要求：
+1. 先给 3-5 条核心发现（必须有具体数字支撑）
+2. 指出值得注意的差异或异常（如某群体显著不同）
+3. 明确指出数据局限（样本量小、期望频数不足等），不要把相关说成因果
+4. 语言简洁专业，适合写进论文或报告
+
+严格只输出 JSON：
+{"headline":"一句话总结论","findings":[{"title":"发现标题","detail":"说明，含关键数字","evidence":"支撑的具体数据"}],"caveats":["局限性说明"],"suggestions":["后续可深入的调查方向"]}`,
+
+  [AI_TASK.TEXT_CODING]: `你是一位质性研究编码员，负责对问卷开放题的答案做主题归类。
+输入是一批自由文本回答，请归纳出主题（theme）并把它们归类。
+
+要求：
+1. 主题数量控制在 3-8 个，尽量互斥
+2. 每个主题给出简短命名与定义
+3. 把每一条原文归到最贴切的主题（无法归类的放「其他」）
+4. 不要臆造原文没有的内容
+
+严格只输出 JSON：
+{"themes":[{"id":"t1","name":"主题名","definition":"这个主题包含什么","count":0}],"assignments":[{"index":0,"themeId":"t1"}]}`,
+
+  [AI_TASK.SURVEY_GENERATE]: `你是一位问卷设计专家，根据用户给定的主题设计一份结构合理的问卷。
+
+要求：
+1. 题目数量控制在 8-15 道，从易到难，敏感问题靠后
+2. 题型只用这几种：radio（单选）、checkbox（多选）、text（单行填空）、textarea（多行填空）、radio-star（评分）
+3. 选择题必须给出 2-7 个选项，需要时加「其他」并标 others=true
+4. 至少要有一道开放题
+5. 题目要具体可答，不要「您对本主题有什么看法」这种空泛问题
+
+严格只输出 JSON：
+{"title":"问卷标题","remark":"一句话说明","questions":[{"type":"radio","title":"题目文案","isRequired":true,"options":[{"text":"选项文案","others":false}],"scaleMax":5}]}`,
+};
