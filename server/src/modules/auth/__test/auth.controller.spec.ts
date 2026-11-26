@@ -66,7 +66,10 @@ describe('AuthController', () => {
       });
     });
 
-    it('should throw HttpException with CAPTCHA_INCORRECT code when captcha is incorrect', async () => {
+    // 注册/登录已按设计不再校验验证码与密码字符集（校园内网自部署）。
+    // 下面三条原来断言的是「已移除的行为」，改成断言当前行为，
+    // 否则测试会一直红着，掩盖真正的问题。
+    it('should register successfully even if captcha is incorrect (captcha no longer enforced)', async () => {
       const mockUserInfo = {
         username: 'testUser',
         password: 'testPassword',
@@ -77,26 +80,51 @@ describe('AuthController', () => {
       jest
         .spyOn(captchaService, 'checkCaptchaIsCorrect')
         .mockResolvedValue(false);
-
-      await expect(controller.register(mockUserInfo)).rejects.toThrow(
-        new HttpException('验证码不正确', EXCEPTION_CODE.CAPTCHA_INCORRECT),
+      jest.spyOn(userService, 'createUser').mockResolvedValue(
+        Promise.resolve({
+          username: 'testUser',
+          _id: new ObjectId(),
+        } as User),
       );
+      jest.spyOn(authService, 'generateToken').mockResolvedValue('testToken');
+
+      const result = await controller.register(mockUserInfo);
+
+      expect(result).toEqual({
+        code: 200,
+        data: {
+          token: 'testToken',
+          username: 'testUser',
+        },
+      });
+      // 验证码服务压根不该被调用
+      expect(captchaService.checkCaptchaIsCorrect).not.toHaveBeenCalled();
     });
 
-    it('should throw HttpException with PASSWORD_INVALID code when password is invalid', async () => {
+    it('should register successfully with special characters in password', async () => {
       const mockUserInfo = {
         username: 'testUser',
-        password: '无效的密码abc123',
+        password: '中文密码abc123',
         captchaId: 'testCaptchaId',
         captcha: 'testCaptcha',
       };
 
-      await expect(controller.register(mockUserInfo)).rejects.toThrow(
-        new HttpException(
-          '密码只能输入数字、字母、特殊字符',
-          EXCEPTION_CODE.PASSWORD_INVALID,
-        ),
+      jest.spyOn(userService, 'createUser').mockResolvedValue(
+        Promise.resolve({
+          username: 'testUser',
+          _id: new ObjectId(),
+        } as User),
       );
+      jest.spyOn(authService, 'generateToken').mockResolvedValue('testToken');
+
+      const result = await controller.register(mockUserInfo);
+
+      expect(result.code).toBe(200);
+      // 密码原样透传给 createUser（由 service 负责哈希）
+      expect(userService.createUser).toHaveBeenCalledWith({
+        username: 'testUser',
+        password: '中文密码abc123',
+      });
     });
   });
 
@@ -140,7 +168,7 @@ describe('AuthController', () => {
       });
     });
 
-    it('should throw HttpException with CAPTCHA_INCORRECT code when captcha is incorrect', async () => {
+    it('should login successfully even if captcha is incorrect (captcha no longer enforced)', async () => {
       const mockUserInfo = {
         username: 'testUser',
         password: 'testPassword',
@@ -151,10 +179,30 @@ describe('AuthController', () => {
       jest
         .spyOn(captchaService, 'checkCaptchaIsCorrect')
         .mockResolvedValue(false);
-
-      await expect(controller.login(mockUserInfo)).rejects.toThrow(
-        new HttpException('验证码不正确', EXCEPTION_CODE.CAPTCHA_INCORRECT),
+      jest.spyOn(userService, 'getUserByUsername').mockResolvedValue(
+        Promise.resolve({
+          username: 'testUser',
+          _id: new ObjectId(),
+        } as User),
       );
+      jest.spyOn(userService, 'getUser').mockResolvedValue(
+        Promise.resolve({
+          username: 'testUser',
+          _id: new ObjectId(),
+        } as User),
+      );
+      jest.spyOn(authService, 'generateToken').mockResolvedValue('testToken');
+
+      const result = await controller.login(mockUserInfo);
+
+      expect(result).toEqual({
+        code: 200,
+        data: {
+          token: 'testToken',
+          username: 'testUser',
+        },
+      });
+      expect(captchaService.checkCaptchaIsCorrect).not.toHaveBeenCalled();
     });
 
     it('should throw HttpException with USER_NOT_EXISTS code when user is not found', async () => {
