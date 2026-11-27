@@ -9,6 +9,16 @@
             {{ tableTitle }}
           </h2>
           <div class="operation">
+            <!-- 显式的 AI 入口：不再藏在「创建方式」弹窗里，首页直接可见 -->
+            <el-button
+              v-if="menuType !== MenuType.RecycleBin"
+              class="btn ai-create-btn"
+              type="primary"
+              @click="showAiCreate = true"
+            >
+              <i-lucide-sparkles class="ai-create-btn__icon" />
+              <span>AI 创建问卷</span>
+            </el-button>
             <el-button
               class="btn create-btn"
               type="default"
@@ -88,8 +98,17 @@
           </div>
           <span>Excel导入</span>
         </div>
+        <div class="create-method-item" @click="openAiCreate">
+          <div class="icon">
+            <LucideIcon name="sparkles" />
+          </div>
+          <span>AI 创建</span>
+        </div>
       </div>
     </el-dialog>
+
+    <!-- AI 创建问卷：首页右上角有个显式按钮，这里也留一个入口 -->
+    <AiCreateDialog v-model="showAiCreate" />
     <div class="fiexed-text-import-wrapper" v-if="showTextImport">
       <div class="text-import-header">
         <SekaiBackButton size="sm" plain title="返回列表" @click="showTextImport = false" />
@@ -140,6 +159,9 @@ const GroupModify = defineAsyncComponent(() => import('./components/GroupModify.
 const TextImport = defineAsyncComponent(() => import('./components/TextImport.vue'))
 const ExcelImport = defineAsyncComponent(() => import('./components/ExcelImport.vue'))
 const CreateForm = defineAsyncComponent(() => import('@/management/components/CreateForm.vue'))
+// AI 创建问卷同理：弹窗不点不渲染，没必要把题型模块、questionLoader
+// 这一整条链拖进列表页首屏
+const AiCreateDialog = defineAsyncComponent(() => import('./components/AiCreateDialog.vue'))
 
 import { useWorkSpaceStore } from '@/management/stores/workSpace'
 import { useSurveyListStore } from '@/management/stores/surveyList'
@@ -179,6 +201,7 @@ const showCreateMethod = ref(false)
 const showTextImport = ref(false)
 const showExcelImport = ref(false)
 const showCreateForm = ref(false)
+const showAiCreate = ref(false)
 const questionList = ref<Array<any>>([])
 const createMethod = ref('')
 const isRecycleBin = computed(() => menuType.value === MenuType.RecycleBin)
@@ -277,6 +300,11 @@ const openTextImport = () => {
   showCreateMethod.value = false;
   showTextImport.value = true;
   createMethod.value = 'textImport'
+}
+
+const openAiCreate = () => {
+  showCreateMethod.value = false
+  showAiCreate.value = true
 }
 
 const onShowCreateForm = () => {
@@ -387,6 +415,30 @@ const onShowCreateFormExcelImport = () => {
       .create-btn {
         background: #4a4c5b;
         color: #fff;
+      }
+
+      .ai-create-btn {
+        margin-right: 10px;
+        /* 文案比「创建问卷」长，别继承 .btn 的固定 132px */
+        width: auto;
+        padding: 0 16px;
+        background: linear-gradient(135deg, #5fd8c6, #77eedd);
+        border: none;
+        color: #17324a;
+        font-weight: 700;
+        box-shadow: 0 4px 14px rgba(119, 238, 221, 0.45);
+
+        &:hover,
+        &:focus {
+          background: linear-gradient(135deg, #77eedd, #8ff5e6);
+          color: #17324a;
+        }
+
+        &__icon {
+          width: 14px;
+          height: 14px;
+          margin-right: 5px;
+        }
       }
 
       .btn {
