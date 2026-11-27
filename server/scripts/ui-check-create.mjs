@@ -17,6 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const WEB = 'http://127.0.0.1:8080/management';
 const API = 'http://127.0.0.1:3000';
+const MOCK = process.env.MOCK_URL || 'http://127.0.0.1:18080';
 const MONGO_URL = process.env.MONGO_URL || 'mongodb://127.0.0.1:27017/';
 const OUT_DIR = path.join(__dirname, '..', '..', 'docs', 'screenshots');
 const PORT = 9400 + Math.floor(Math.random() * 300);
@@ -279,6 +280,93 @@ check(
 );
 check('编辑器里能看到刚带进来的题目', after.questionCount >= 5, `${after.questionCount} 个题目卡片`);
 await shot('template-03-created.png');
+
+/* ---------- 6. 配好假模型后，走完 AI 创建问卷 ---------- */
+{
+  const saved = await api('POST', '/api/ai/config/provider', {
+    token,
+    body: {
+      provider: 'custom',
+      protocol: 'openai',
+      baseUrl: MOCK,
+      model: 'mock-model',
+      apiKey: 'sk-mock',
+    },
+  });
+  saved.json?.code === 200 ? console.log('假模型已配置') : console.log('配置失败', saved.text.slice(0, 160));
+
+  await send('Page.navigate', { url: WEB + '/survey' });
+  await sleep(2500);
+  await evalJs(`(() => {
+    const b = [...document.querySelectorAll('button')].find(x => x.textContent.includes('AI 创建问卷'));
+    b.click(); return 1;
+  })()`);
+  await sleep(1500);
+
+  const ready = JSON.parse(
+    await evalJs(`(() => {
+      const d = [...document.querySelectorAll('.el-dialog')].filter(x => x.offsetParent !== null)
+        .find(x => x.innerText.includes('AI 创建问卷'));
+      return JSON.stringify({
+        hasForm: !!d && d.innerText.includes('想让 AI 出一份什么问卷'),
+        hasGuide: !!d && d.innerText.includes('还没有配置 AI 服务')
+      });
+    })()`),
+  );
+  check('配好 AI 后弹窗显示出题表单', ready.hasForm && !ready.hasGuide);
+
+  // 填主题 → 生成
+  await evalJs(`(() => {
+    const d = [...document.querySelectorAll('.el-dialog')].filter(x => x.offsetParent !== null)
+      .find(x => x.innerText.includes('AI 创建问卷'));
+    const ta = d.querySelector('textarea');
+    const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+    setter.call(ta, '食堂满意度调查，想了解菜品、价格与排队体验');
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    const btn = [...d.querySelectorAll('button')].find(b => b.textContent.includes('开始生成'));
+    btn.click();
+    return 1;
+  })()`);
+
+  let draft = { questions: 0 };
+  for (let i = 0; i < 20; i++) {
+    await sleep(800);
+    draft = JSON.parse(
+      await evalJs(`(() => {
+        const d = [...document.querySelectorAll('.el-dialog')].filter(x => x.offsetParent !== null)
+          .find(x => x.innerText.includes('AI 创建问卷'));
+        return JSON.stringify({ questions: d ? d.querySelectorAll('.ai-question').length : 0 });
+      })()`),
+    );
+    if (draft.questions > 0) break;
+  }
+  check('生成出题目草稿', draft.questions >= 2, `${draft.questions} 道`);
+  await shot('ai-create-03-draft.png');
+
+  // 用它创建 → 进编辑器且有题目
+  await evalJs(`(() => {
+    const d = [...document.querySelectorAll('.el-dialog')].filter(x => x.offsetParent !== null)
+      .find(x => x.innerText.includes('AI 创建问卷'));
+    const btn = [...d.querySelectorAll('button')].find(b => b.textContent.includes('用它创建问卷'));
+    btn.click();
+    return 1;
+  })()`);
+
+  let aiAfter = { path: '', questionCount: 0 };
+  for (let i = 0; i < 30; i++) {
+    await sleep(1000);
+    aiAfter = JSON.parse(
+      await evalJs(`(() => JSON.stringify({
+        path: location.pathname,
+        questionCount: document.querySelectorAll('.question-wrapper').length
+      }))()`),
+    );
+    if (/\/survey\/[a-f0-9]+\/edit/.test(aiAfter.path) && aiAfter.questionCount > 0) break;
+  }
+  check('AI 草稿能直接建成问卷并进编辑器', /\/survey\/[a-f0-9]+\/edit/.test(aiAfter.path), aiAfter.path);
+  check('建出来的问卷带着 AI 出的题', aiAfter.questionCount === draft.questions, `${aiAfter.questionCount} / ${draft.questions}`);
+  await shot('ai-create-04-created.png');
+}
 
 console.log('');
 const fail = results.filter((r) => !r.pass);
