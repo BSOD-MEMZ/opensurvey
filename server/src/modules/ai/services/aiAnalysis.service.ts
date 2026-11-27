@@ -10,6 +10,7 @@ import { QUESTION_TYPE } from 'src/enums/question';
 import { AIConfigService } from './aiConfig.service';
 import { parseJsonFromModel } from './aiClient.service';
 import { DataStatisticService } from 'src/modules/survey/services/dataStatistic.service';
+import { sanitizeGeneratedCss } from 'src/utils/safeCss';
 
 /** 能枚举选项的题型 —— 这些题可以整份结构化地喂给模型 */
 const OPTION_TYPES: string[] = [
@@ -459,6 +460,65 @@ export class AIAnalysisService {
       total: answers.length,
       model: result.model,
       usage: result.usage,
+    };
+  }
+
+  /**
+   * 生成问卷皮肤 CSS。
+   *
+   * 只把「问卷标题 + 主题色 + 用户的一句话风格诉求」发给模型，
+   * **不发任何题目内容与答卷数据** —— 改样式用不上它们。
+   * 模型返回的是 CSS 源码，服务端先做一遍与前端 render 一致的过滤
+   * （@import / 外链 url / expression），再交给前端预览与保存。
+   */
+  async generateStyleCss({
+    userId,
+    surveyId,
+    title,
+    themeColor,
+    instruction,
+    currentCss,
+  }: {
+    userId: string;
+    surveyId: string;
+    title?: string;
+    themeColor?: string;
+    instruction: string;
+    /** 已有的自定义 CSS，传了就要求模型在它基础上改，而不是从零写 */
+    currentCss?: string;
+  }) {
+    const user = [
+      `问卷标题：${this.plainText(title || '（未命名问卷）')}`,
+      themeColor ? `当前主题色：${themeColor}` : '',
+      `想要的风格：${instruction}`,
+      currentCss
+        ? `\n现有的自定义 CSS（请在它的基础上调整，不要推翻重写）：\n${String(
+            currentCss,
+          ).slice(0, 3000)}`
+        : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const result = await this.aiConfigService.call({
+      userId,
+      system: AI_SYSTEM_PROMPTS[AI_TASK.STYLE_CSS],
+      user,
+      // 样式生成希望有点变化，但又不能太飘
+      temperature: 0.6,
+      maxTokens: 2000,
+    });
+
+    const css = sanitizeGeneratedCss(result.text);
+    if (!css.trim()) {
+      throw new Error('模型没有返回可用的 CSS，请换个说法再试一次');
+    }
+
+    return {
+      css,
+      model: result.model,
+      usage: result.usage,
+      surveyId,
     };
   }
 

@@ -86,6 +86,21 @@ function fakeReply(systemPrompt = '', userMessage = '') {
       ],
     });
   }
+  // 生成皮肤 CSS
+  if (text.includes('前端视觉设计师')) {
+    // 故意带上 @import 与外链 url，验证服务端会过滤掉
+    return [
+      '```css',
+      "@import url('https://fonts.example/evil.css');",
+      '.question-wrapper {',
+      '  border-radius: 24px;',
+      '  background: url(https://evil.example/track.png);',
+      '  color: var(--primary-color);',
+      '}',
+      '.choice-item { border-radius: var(--sk-r); }',
+      '```',
+    ].join('\n');
+  }
   // 生成问卷
   if (text.includes('问卷设计专家')) {
     return JSON.stringify({

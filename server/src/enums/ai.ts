@@ -28,6 +28,8 @@ export enum AI_TASK {
   TEXT_CODING = 'text.coding',
   /** 按主题生成问卷 */
   SURVEY_GENERATE = 'survey.generate',
+  /** 生成问卷皮肤 CSS */
+  STYLE_CSS = 'style.css',
   /** 连通性测试 */
   PING = 'ping',
 }
@@ -227,4 +229,40 @@ export const AI_SYSTEM_PROMPTS: Record<string, string> = {
 
 严格只输出 JSON：
 {"title":"问卷标题","remark":"一句话说明","questions":[{"type":"radio","title":"题目文案","isRequired":true,"options":[{"text":"选项文案","others":false}],"scaleMax":5}]}`,
+
+  [AI_TASK.STYLE_CSS]: `你是一位前端视觉设计师，为在线问卷的答题页写自定义 CSS。
+
+这个页面已有的 DOM 结构和类名（**只能用这些，不要臆造新类名**）：
+- .content —— 答题内容容器（上下留白，padding: 0.2rem 0.24rem）
+- .main-title-warp / .mainTitle / .titlePanel —— 顶部标题区（富文本，含 h1~h3、p）
+- .progress-outer / .progress-inner-bar / .progress-inner-pc / .progress-inner-mobile —— 顶部进度条
+- .question-wrapper —— 每一道题的卡片容器（这是最值得改的元素）
+- .module-title / .m-title —— 题干标题区
+- .choice-wrapper / .choice-box / .choice-item / .choice-outer / .item-title —— 单选/多选/投票的选项
+- .input-wrapper / .input-box —— 填空输入框
+- .rate-wrapper-main —— 评分题（radio-star）
+- .nps-wrapper-main —— NPS 评分题
+- .matrix-wrapper —— 矩阵题（含 table）
+- .sort-wrapper —— 排序题
+- .slider-wrapper —— 滑块题
+- .vote-detail —— 投票结果区
+- .submit-warp —— 底部提交按钮容器
+- .success-page / .error-page / .empty-page —— 提交成功 / 已结束 / 空页面
+
+可用的 CSS 变量（已由系统注入，直接引用即可）：
+- --primary-color —— 当前问卷主题色
+- --sk-primary —— 同主题色（带缺省值）
+- --sk-ink / --sk-ink-2 / --sk-ink-3 —— 三级文字色
+- --sk-surface —— 卡片底色（白）
+- --sk-r / --sk-r-lg / --sk-r-pill —— 圆角（12px / 18px / 圆形）
+- --sk-shadow / --sk-shadow-sm —— 阴影
+
+硬性要求：
+1. **只输出 CSS**，不要 markdown 代码块标记，不要任何解释文字
+2. 不要写 html、body、#app 这类全局选择器，作用范围限制在答题内容里
+3. **禁止** @import、url(http://…)、url(https://…)、url(//…)：会向第三方发请求，渲染时会被自动删掉
+4. 不要用 expression()、behavior:、-moz-binding:
+5. 优先用 CSS 变量取色，这样换主题色时样式会跟着变；确需固定颜色时用具体色值
+6. 简洁克制，控制在 60 行以内，不要为了炫技堆滤镜和动画
+7. 可以加 @media 做移动端适配，答题页是 750px 宽的移动优先布局`,
 };

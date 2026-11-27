@@ -254,6 +254,75 @@ export class AIAnalysisController {
     }
   }
 
+  /**
+   * 生成问卷皮肤 CSS。
+   *
+   * 编辑器「皮肤设置 → 自定义 CSS」里的「AI 生成」按钮。
+   * 只发标题 / 主题色 / 风格诉求，不发题目与答卷。
+   * 返回的 CSS 已经过与前端渲染同规则的过滤（@import / 外链 url 一律去掉）。
+   */
+  @Post('/style/css')
+  @HttpCode(200)
+  @UseGuards(SurveyGuard)
+  @SetMetadata('surveyId', 'body.surveyId')
+  @SetMetadata('surveyPermission', [SURVEY_PERMISSION.SURVEY_CONF_MANAGE])
+  @UseGuards(Authentication)
+  async generateStyleCss(@Body() reqBody, @Req() req) {
+    const { value, error } = Joi.object({
+      surveyId: Joi.string().required(),
+      // 用户对风格的一句话描述，例如「清爽的校园风，圆角大一点」
+      instruction: Joi.string().trim().min(2).max(300).required(),
+      // 编辑器里当前未保存的 CSS：传了就让模型在它基础上改
+      currentCss: Joi.string().allow(null, '').max(8000),
+      title: Joi.string().allow(null, '').max(300),
+      themeColor: Joi.string().allow(null, '').max(32),
+    }).validate(reqBody);
+    if (error) {
+      throw new HttpException(
+        error.message.includes('instruction')
+          ? '请先描述想要的风格（至少 2 个字）'
+          : '参数有误',
+        EXCEPTION_CODE.PARAMETER_ERROR,
+      );
+    }
+    const responseSchema =
+      await this.responseSchemaService.getResponseSchemaByPageId(
+        value.surveyId,
+      );
+    if (!responseSchema) {
+      throw new HttpException('问卷不存在', EXCEPTION_CODE.PARAMETER_ERROR);
+    }
+    try {
+      const data = await this.aiAnalysisService.generateStyleCss({
+        userId: req.user._id.toString(),
+        surveyId: value.surveyId,
+        title: value.title || responseSchema?.title,
+        themeColor: value.themeColor || undefined,
+        instruction: value.instruction,
+        currentCss: value.currentCss || undefined,
+      });
+      await this.auditLogService.record({
+        action: AUDIT_ACTION.AI_INVOKE,
+        targetType: AUDIT_TARGET.SURVEY,
+        targetId: value.surveyId,
+        targetName: responseSchema?.title,
+        req,
+        detail: {
+          task: AI_TASK.STYLE_CSS,
+          cssLength: data.css.length,
+          model: data.model,
+        },
+      });
+      return { code: 200, data };
+    } catch (err) {
+      this.logger.error(`AI 生成皮肤 CSS 失败：${err?.message}`);
+      throw new HttpException(
+        err?.message || 'AI 调用失败',
+        EXCEPTION_CODE.PARAMETER_ERROR,
+      );
+    }
+  }
+
   /** 列出可作为开放题编码的字段 */
   @Get('/text/fields')
   @HttpCode(200)

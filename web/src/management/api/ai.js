@@ -63,3 +63,8 @@ export const getAiTextFields = (data) => {
 export const aiGenerateSurvey = (data) => {
   return axios.post('/ai/survey/generate', { ...data })
 }
+
+// 生成问卷皮肤 CSS（返回已过滤的 CSS 源码）
+export const aiGenerateStyleCss = (data) => {
+  return axios.post('/ai/style/css', { ...data })
+}

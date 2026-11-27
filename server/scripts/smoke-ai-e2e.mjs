@@ -432,6 +432,57 @@ async function main() {
     }
   }
 
+  /* ---------- 6.5 生成皮肤 CSS ---------- */
+  {
+    const r = await api('POST', '/api/ai/style/css', {
+      token,
+      body: {
+        surveyId,
+        instruction: '清爽的校园风，圆角大一点',
+        themeColor: '#77eedd',
+        title: '测试问卷',
+      },
+    });
+    const data = r.json?.data;
+    if (data?.css) {
+      ok('AI 生成皮肤 CSS', `${data.css.length} 字符`);
+      data.css.includes('.question-wrapper')
+        ? ok('返回的是可用的 CSS 选择器')
+        : bad('返回的是可用的 CSS 选择器', data.css.slice(0, 120));
+      // 模型故意带了 @import 与外链 url，必须被服务端滤掉
+      !data.css.includes('@import')
+        ? ok('已滤掉 @import')
+        : bad('已滤掉 @import', data.css.slice(0, 200));
+      !data.css.includes('evil.example')
+        ? ok('已滤掉外链 url()（不向第三方发请求）')
+        : bad('已滤掉外链 url()（不向第三方发请求）', data.css.slice(0, 200));
+      !data.css.includes('```')
+        ? ok('已剥掉 markdown 代码围栏')
+        : bad('已剥掉 markdown 代码围栏', data.css.slice(0, 120));
+      data.css.includes('var(--primary-color)')
+        ? ok('保留了主题色变量')
+        : bad('保留了主题色变量', data.css.slice(0, 160));
+    } else {
+      bad('AI 生成皮肤 CSS', r.text.slice(0, 300));
+    }
+
+    // 只发标题/主题色/风格，不能把题目与答卷送出去
+    const mock = await lastMockRequest();
+    const sent = JSON.stringify(mock?.body || {});
+    !sent.includes('"dataConf"') && !sent.includes('options')
+      ? ok('生成 CSS 时不外发题目结构')
+      : bad('生成 CSS 时不外发题目结构', sent.slice(0, 200));
+
+    // 空描述要被拦在参数校验
+    const bad2 = await api('POST', '/api/ai/style/css', {
+      token,
+      body: { surveyId, instruction: '' },
+    });
+    bad2.status === 400 || bad2.json?.code !== 200
+      ? ok('风格描述为空时拒绝')
+      : bad('风格描述为空时拒绝', bad2.text.slice(0, 160));
+  }
+
   /* ---------- 7. 审计留痕 ---------- */
   {
     const r = await api('GET', `/api/audit/survey?surveyId=${surveyId}&page=1&pageSize=50`, {

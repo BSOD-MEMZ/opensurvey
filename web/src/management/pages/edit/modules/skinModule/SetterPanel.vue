@@ -12,6 +12,7 @@
           <SetterField
             :form-config-list="collapse.formConfigList"
             :module-config="_get(schema, collapse.key, {})"
+            :custom-components="CUSTOM_COMPONENTS"
             @form-change="
               (key) => {
                 handleFormChange(key, collapse.key)
@@ -30,6 +31,11 @@ import { get as _get } from 'lodash-es'
 
 import skinConfig from '@/management/pages/edit/setterConfig/skinConfig'
 import SetterField from '@/management/pages/edit/components/SetterField.vue'
+// 自定义组件不走 materials/setters/widgets 的自动加载：
+// 「AI 生成 CSS」要用到 editStore / api/ai，属于管理端能力，不该放进物料层
+import AiCssSetter from './components/AiCssSetter.vue'
+
+const CUSTOM_COMPONENTS = { AiCssSetter }
 
 const editStore = useEditStore()
 const { schema, changeSchema } = editStore
