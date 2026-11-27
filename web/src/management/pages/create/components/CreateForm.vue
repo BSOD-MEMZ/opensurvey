@@ -1,6 +1,10 @@
 <template>
   <div class="right-side">
     <p class="type-title">{{ title }}</p>
+
+    <!-- 预设模板：省掉从空白开始敲的十分钟。选中后题目会一起带进新问卷 -->
+    <TemplatePicker :selected-id="selectedTemplateId" @select="onSelectTemplate" />
+
     <el-form
       class="new-form"
       label-position="top"
@@ -46,6 +50,9 @@ import { createSurvey } from '@/management/api/survey'
 import { SURVEY_TYPE_LIST } from '../types'
 import { MenuType, GroupState } from '@/management/utils/workSpace'
 import { useWorkSpaceStore } from '@/management/stores/workSpace'
+import { buildQuestionsFromSpecs } from '@/management/utils/questionBuilder'
+import TemplatePicker from './TemplatePicker.vue'
+import type { SurveyTemplate } from '../templates'
 
 interface Props {
   selectType?: string
@@ -80,6 +87,44 @@ const title = computed(() => {
   return SURVEY_TYPE_LIST.find((item) => item.type === props.selectType)?.title
 })
 
+/* ---------------- 预设模板 ---------------- */
+
+const selectedTemplateId = ref('')
+const selectedTemplate = ref<SurveyTemplate | null>(null)
+// 标题/备注是不是模板自动带进来的：只有自动填的才允许被下一个模板覆盖，
+// 免得用户自己敲了半天的名字，换模板时被冲掉
+const titleFromTemplate = ref(false)
+const remarkFromTemplate = ref(false)
+
+const onSelectTemplate = (template: SurveyTemplate) => {
+  // 再点一次同一个 = 取消选择
+  if (selectedTemplateId.value === template.id) {
+    selectedTemplateId.value = ''
+    selectedTemplate.value = null
+    if (titleFromTemplate.value) {
+      state.form.title = ''
+      titleFromTemplate.value = false
+    }
+    if (remarkFromTemplate.value) {
+      state.form.remark = ''
+      remarkFromTemplate.value = false
+    }
+    return
+  }
+
+  selectedTemplateId.value = template.id
+  selectedTemplate.value = template.questions.length ? template : null
+
+  if (template.surveyTitle && (!state.form.title || titleFromTemplate.value)) {
+    state.form.title = template.surveyTitle
+    titleFromTemplate.value = true
+  }
+  if (template.remark && (!state.form.remark || remarkFromTemplate.value)) {
+    state.form.remark = template.remark
+    remarkFromTemplate.value = true
+  }
+}
+
 const checkForm = (fn: Function) => {
   ruleForm.value?.validate?.((valid: boolean) => {
     valid && typeof fn === 'function' && fn()
@@ -97,27 +142,39 @@ const submit = () => {
       return
     }
     state.canSubmit = false
-    const payload: any = {
-      surveyType: selectType,
-      ...state.form,
-      groupId:
-        state.form.groupId === GroupState.All || state.form.groupId === GroupState.Not
-          ? ''
-          : state.form.groupId
+    try {
+      // 模板题目要先按题型默认值补全（field / hash / 展示项…），
+      // 不能把模板里那份精简描述直接丢给服务端
+      const questionList = selectedTemplate.value
+        ? await buildQuestionsFromSpecs(selectedTemplate.value.questions)
+        : []
+
+      const payload: any = {
+        surveyType: selectType,
+        ...state.form,
+        groupId:
+          state.form.groupId === GroupState.All || state.form.groupId === GroupState.Not
+            ? ''
+            : state.form.groupId,
+        ...(questionList.length ? { questionList } : {})
+      }
+      const res: any = await createSurvey(payload)
+      if (res?.code === 200 && res?.data?.id) {
+        const id = res.data.id
+        router.push({
+          name: 'QuestionEditIndex',
+          params: {
+            id
+          }
+        })
+      } else {
+        ElMessage.error(res?.errmsg || '创建失败')
+      }
+    } catch (error: any) {
+      ElMessage.error(error?.message || '创建失败，请稍后重试')
+    } finally {
+      state.canSubmit = true
     }
-    const res: any = await createSurvey(payload)
-    if (res?.code === 200 && res?.data?.id) {
-      const id = res.data.id
-      router.push({
-        name: 'QuestionEditIndex',
-        params: {
-          id
-        }
-      })
-    } else {
-      ElMessage.error(res?.errmsg || '创建失败')
-    }
-    state.canSubmit = true
   })
 }
 </script>
@@ -136,7 +193,7 @@ const submit = () => {
   .type-title {
     width: 100%;
     max-width: 520px;
-    margin: 0 0 32px;
+    margin: 0 0 24px;
     font-size: 24px;
     font-weight: 700;
     color: var(--sk-ink);

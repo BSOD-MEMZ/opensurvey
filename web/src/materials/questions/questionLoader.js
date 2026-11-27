@@ -31,7 +31,9 @@ export class MaterialLoader extends ComponentLoader {
     if (this.metaCache[type]) {
       return this.metaCache[type]
     } else {
-      if (!this.components[type]) {
+      // 显式给了 path 就不需要组件先加载过 —— 模板/AI 草稿在创建阶段
+      // 只想要题型的默认属性，没必要把整棵题目组件树拉进来
+      if (!path && !this.components[type]) {
         console.error('The component has not been loaded yet')
       }
       path = path || this.components[type]?.path || type
