@@ -24,6 +24,7 @@
       title="AI 生成问卷样式"
       width="640px"
       top="8vh"
+      append-to-body
       :close-on-click-modal="!generating"
       @update:model-value="(val) => (visible = val)"
     >
