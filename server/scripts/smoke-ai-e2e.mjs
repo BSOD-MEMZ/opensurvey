@@ -481,6 +481,38 @@ async function main() {
     bad2.status === 400 || bad2.json?.code !== 200
       ? ok('风格描述为空时拒绝')
       : bad('风格描述为空时拒绝', bad2.text.slice(0, 160));
+
+    /**
+     * 回归：问卷**还没发布**时也要能用。
+     *
+     * 皮肤设置几乎总是在发布之前调，而 responseSchema 是发布时才生成的文档。
+     * 早先这里用 responseSchema 判存在，于是永远拿到 null、报「问卷不存在」——
+     * 上面那段之所以没发现，是因为测试问卷前面已经发布过了。
+     */
+    const draft = await api('POST', '/api/survey/createSurvey', {
+      token,
+      body: {
+        title: `未发布问卷 ${suffix}`,
+        remark: '',
+        surveyType: 'normal',
+        createMethod: null,
+        createFrom: null,
+        groupId: null,
+        questionList: buildQuestions(),
+      },
+    });
+    const draftId = draft.json?.data?.id;
+    if (draftId) {
+      const r2 = await api('POST', '/api/ai/style/css', {
+        token,
+        body: { surveyId: draftId, instruction: '极简杂志风' },
+      });
+      r2.json?.code === 200 && r2.json?.data?.css
+        ? ok('未发布的问卷也能生成 CSS')
+        : bad('未发布的问卷也能生成 CSS', r2.text.slice(0, 200));
+    } else {
+      bad('未发布的问卷也能生成 CSS', '草稿问卷创建失败');
+    }
   }
 
   /* ---------- 7. 审计留痕 ---------- */

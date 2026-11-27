@@ -94,6 +94,7 @@ function fakeReply(systemPrompt = '', userMessage = '') {
       "@import url('https://fonts.example/evil.css');",
       '.question-wrapper {',
       '  border-radius: 24px;',
+      '  border: 3px solid rgb(255, 85, 153);',
       '  background: url(https://evil.example/track.png);',
       '  color: var(--primary-color);',
       '}',

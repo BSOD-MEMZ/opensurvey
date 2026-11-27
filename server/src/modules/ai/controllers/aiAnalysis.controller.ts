@@ -285,18 +285,16 @@ export class AIAnalysisController {
         EXCEPTION_CODE.PARAMETER_ERROR,
       );
     }
-    const responseSchema =
-      await this.responseSchemaService.getResponseSchemaByPageId(
-        value.surveyId,
-      );
-    if (!responseSchema) {
-      throw new HttpException('问卷不存在', EXCEPTION_CODE.PARAMETER_ERROR);
-    }
+    // 这里**不能**用 responseSchema 判断问卷是否存在：
+    // 那份文档是「发布」时才生成的，而皮肤设置几乎总是在发布之前调，
+    // 于是必然拿到 null、报「问卷不存在」。
+    // SurveyGuard 已经把 surveyMeta 挂在 req 上，直接用它。
+    const surveyTitle = req.surveyMeta?.title || '';
     try {
       const data = await this.aiAnalysisService.generateStyleCss({
         userId: req.user._id.toString(),
         surveyId: value.surveyId,
-        title: value.title || responseSchema?.title,
+        title: value.title || surveyTitle,
         themeColor: value.themeColor || undefined,
         instruction: value.instruction,
         currentCss: value.currentCss || undefined,
@@ -305,7 +303,7 @@ export class AIAnalysisController {
         action: AUDIT_ACTION.AI_INVOKE,
         targetType: AUDIT_TARGET.SURVEY,
         targetId: value.surveyId,
-        targetName: responseSchema?.title,
+        targetName: surveyTitle,
         req,
         detail: {
           task: AI_TASK.STYLE_CSS,
