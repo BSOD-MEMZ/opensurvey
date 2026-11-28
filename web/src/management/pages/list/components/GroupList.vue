@@ -2,7 +2,7 @@
   <div class="search">
     <TextSearch placeholder="请输入分组名称" :value="searchVal" @search="onSearchText" />
   </div>
-  <div class="list-wrap" v-if="props.total">
+  <div class="list-wrap" v-if="props.total || props.loading">
     <el-table
       v-if="props.total"
       ref="multipleListTable"
@@ -49,8 +49,11 @@
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 首屏骨架：占住表格高度，避免「暂无数据」→表格 的跳动 -->
+    <SkTableSkeleton v-else :rows="5" min-height="550px" />
   </div>
-  <div v-else>
+  <div v-else-if="!props.loading">
     <EmptyIndex :data="!searchVal ? noGroupDataConfig : noGroupSearchDataConfig" />
   </div>
   <div class="list-pagination">
@@ -85,6 +88,7 @@ import { MenuType } from '@/management/utils/workSpace'
 import GroupModify from './GroupModify.vue'
 import TextSearch from '@/management/pages/list/components/TextSearch.vue'
 import EmptyIndex from '@/management/components/EmptyIndex.vue'
+import SkTableSkeleton from '@/management/components/SkTableSkeleton.vue'
 import ToolBar from './ToolBar.vue'
 import { useWorkSpaceStore } from '@/management/stores/workSpace'
 import { useSurveyListStore } from '@/management/stores/surveyList'

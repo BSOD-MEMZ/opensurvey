@@ -193,9 +193,11 @@ interface BaseListInstance {
 const activeValue = ref('')
 const listRef = ref<BaseListInstance | null>(null)
 
-const loading = ref(false)
+// 首屏就是「加载中」：列表数据要等接口 + 分组列表先拉完，
+// 初始为 false 会先闪一下「暂无数据」再换成表格/骨架，观感很跳
+const loading = ref(true)
 
-const groupLoading = ref(false)
+const groupLoading = ref(true)
 
 const showCreateMethod = ref(false)
 const showTextImport = ref(false)

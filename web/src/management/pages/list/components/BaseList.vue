@@ -26,7 +26,7 @@
         <TextSearch placeholder="请输入问卷标题" :value="searchVal" @search="onSearchText" />
       </div>
     </div>
-    <div class="list-wrapper" v-if="total">
+    <div class="list-wrapper" v-if="total || loading">
       <el-table
         v-if="total"
         ref="multipleListTable"
@@ -80,6 +80,9 @@
           </template>
         </el-table-column>
       </el-table>
+
+      <!-- 首屏数据未到：用骨架占住最终高度，别先闪一下「暂无数据」再换成表格 -->
+      <SkTableSkeleton v-else :rows="6" min-height="560px" />
     </div>
 
     <div class="list-pagination" v-if="total">
@@ -93,7 +96,7 @@
       </el-pagination>
     </div>
 
-    <div v-else>
+    <div v-else-if="!loading">
       <EmptyIndex :data="!searchVal ? noListDataConfig : noSearchDataConfig" />
     </div>
 
@@ -119,6 +122,7 @@ import 'element-plus/theme-chalk/src/message.scss'
 import 'element-plus/theme-chalk/src/message-box.scss'
 
 import EmptyIndex from '@/management/components/EmptyIndex.vue'
+import SkTableSkeleton from '@/management/components/SkTableSkeleton.vue'
 import { CODE_MAP } from '@/management/api/base'
 import { QOP_MAP } from '@/management/utils/constant.ts'
 import { deleteSurvey, pausingSurvey } from '@/management/api/survey'
