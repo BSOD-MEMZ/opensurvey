@@ -9,11 +9,11 @@
       empty-text="暂无数据"
       :data="whitelist"
       height="240"
-      style="width: 426px"
+      style="width: 100%"
     >
-      <el-table-column label="名单" width="350">
+      <el-table-column label="名单" min-width="200">
         <template #default="scope">
-          <div>{{ whitelist[scope.$index] }}</div>
+          <div class="cell-text">{{ whitelist[scope.$index] }}</div>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="74">
@@ -129,6 +129,8 @@ const delAllList = () => {
 </script>
 <style lang="scss" scoped>
 .white-list-wrap {
+  width: 100%;
+  min-width: 0;
   .flex-column {
     flex-direction: column;
   }
@@ -144,6 +146,12 @@ const delAllList = () => {
     border: 1px solid #ebeef5;
     border-radius: var(--sk-r-xs);
     overflow-x: hidden;
+  }
+  /* 名单可能很长（手机号/邮箱），在窄列里也要能读 */
+  .cell-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .cursor {
     cursor: pointer;

@@ -28,9 +28,20 @@ defineProps<Props>()
 .item-label {
   align-items: center;
   display: flex;
+  gap: 4px;
+  /* label 区被父级定宽后，文字允许省略，别把问号图标挤到外面去 */
+  min-width: 0;
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+  }
 }
 
 .icon-tip {
+  flex: none;
+  margin-left: 2px;
   font-size: 13px;
   color: #606266;
 }

@@ -1,21 +1,30 @@
 <template>
   <div class="exam-panel">
     <div class="exam-panel__head">
-      <span class="exam-panel__label">考试模式</span>
-      <el-switch v-model="examMode" @change="onModeChange" />
-      <el-tooltip
-        placement="top"
-        content="开启后，答题端提交时会按每题的标准答案自动判分，成绩会存入答卷并在「答卷管理」中展示"
-      >
-        <i-lucide-circle-question-mark class="exam-panel__help" />
-      </el-tooltip>
-      <template v-if="examMode">
-        <span class="exam-panel__label exam-panel__label--gap">及格分</span>
-        <el-input-number v-model="passScore" :min="0" :step="1" size="small" @change="onPassChange" />
-        <span class="exam-panel__total">
-          满分 <b>{{ fullScore }}</b> 分 · 共 <b>{{ gradableList.length }}</b> 道可判分题
-        </span>
-      </template>
+      <div class="exam-panel__row">
+        <span class="exam-panel__label">考试模式</span>
+        <el-switch v-model="examMode" @change="onModeChange" />
+        <el-tooltip
+          placement="top"
+          content="开启后，答题端提交时会按每题的标准答案自动判分，成绩会存入答卷并在「答卷管理」中展示"
+        >
+          <i-lucide-circle-question-mark class="exam-panel__help" />
+        </el-tooltip>
+        <template v-if="examMode">
+          <span class="exam-panel__label exam-panel__label--gap">及格分</span>
+          <el-input-number
+            v-model="passScore"
+            :min="0"
+            :step="1"
+            size="small"
+            class="exam-panel__pass"
+            @change="onPassChange"
+          />
+          <span class="exam-panel__total">
+            满分 <b>{{ fullScore }}</b> 分 · 共 <b>{{ gradableList.length }}</b> 道可判分题
+          </span>
+        </template>
+      </div>
     </div>
 
     <div v-if="examMode" class="exam-table">
@@ -29,7 +38,7 @@
       <div v-for="(item, index) in gradableList" :key="item.field" class="exam-table__row">
         <span class="col col--index">{{ index + 1 }}</span>
         <span class="col col--title" :title="plainTitle(item.title)">
-          {{ plainTitle(item.title) }}
+          <span class="col__text">{{ plainTitle(item.title) }}</span>
           <em class="exam-table__type">{{ typeLabel(item.type) }}</em>
         </span>
         <span class="col col--answer">
@@ -202,36 +211,62 @@ watch(
 </script>
 
 <style lang="scss" scoped>
+/*
+ * 这一块的布局约束（改之前请先读）：
+ *   表格内部是 flex 行，原来写死 col--answer: 320px + col--score: 130px + col--index: 32px
+ *   加间距一共 520px 固定宽度，一旦外层内容区被挤到 500 以下（设置页原来就只有 437px），
+ *   弹性的 col--title 会被压成 0 宽，中间那列直接消失 —— 这就是「样式炸了」。
+ *
+ * 所以现在：答案列改成 minmax(0, 1fr) 参与分配，宽度不足时先缩答案列，
+ * 标题列永远保留一个最小可读宽度；再窄（<560）就整行改成上下两段。
+ */
 .exam-panel {
   width: 100%;
-  padding: 4px 0 12px;
+  min-width: 0;
+  padding: 4px 0 0;
 
   &__head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     margin-bottom: 12px;
     font-size: 13px;
     color: #6e707c;
   }
 
+  /* 原来 head 是单行 flex，装了 5 个元素；一旦换行，"考试模式" 四个字会被压成两行。
+     改成可换行的 flex + nowrap 的标签，装不下就整体折到下一行。 */
+  &__row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
   &__label {
+    flex: none;
+    white-space: nowrap;
     color: #444466;
     font-weight: 500;
 
     &--gap {
-      margin-left: 16px;
+      margin-left: 6px;
     }
   }
 
+  &__pass {
+    flex: none;
+    width: 96px;
+  }
+
   &__help {
+    flex: none;
     color: #a8aab5;
     cursor: help;
   }
 
   &__total {
-    margin-left: 16px;
+    flex: 1 1 auto;
+    min-width: 0;
     color: #92949d;
+    line-height: 1.6;
 
     b {
       color: #2fa596;
@@ -240,6 +275,8 @@ watch(
 }
 
 .exam-table {
+  width: 100%;
+  min-width: 0;
   border: 1px solid #e6e9f2;
   border-radius: var(--sk-r-sm);
   overflow: hidden;
@@ -270,6 +307,7 @@ watch(
   }
 
   &__type {
+    flex: none;
     margin-left: 6px;
     font-style: normal;
     font-size: 11px;
@@ -287,28 +325,84 @@ watch(
   }
 
   .col {
+    min-width: 0;
+
     &--index {
       flex: none;
-      width: 32px;
+      width: 28px;
       color: #92949d;
     }
 
+    /* 关键：标题列用 flex 基线宽度参与伸缩，而不是被固定列挤到 0 */
     &--title {
-      flex: 1;
+      display: flex;
+      align-items: center;
+      flex: 1 1 120px;
+      min-width: 90px;
+      overflow: hidden;
+    }
+
+    &__text {
       min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
+    /* 答案列原来是写死 320px —— 改成可收缩的弹性列，最小 160px */
     &--answer {
-      flex: none;
-      width: 320px;
+      flex: 1 1 220px;
+      min-width: 160px;
+
+      :deep(.el-select),
+      :deep(.el-input) {
+        width: 100%;
+      }
     }
 
     &--score {
       flex: none;
-      width: 130px;
+      width: 108px;
+
+      :deep(.el-input-number) {
+        width: 100%;
+      }
+    }
+  }
+}
+
+/* 容器窄：表格整行改上下两段，避免 3 列挤在一行里 */
+@container settingPanel (max-width: 640px) {
+  .exam-table {
+    &__head {
+      display: none;
+    }
+
+    &__row {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .col {
+      &--index {
+        width: auto;
+      }
+
+      &--title {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      &--answer {
+        flex: 1 1 100%;
+        min-width: 0;
+        order: 3;
+      }
+
+      &--score {
+        order: 2;
+        width: 96px;
+      }
     }
   }
 }

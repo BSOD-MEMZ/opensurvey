@@ -42,7 +42,11 @@ const slots = useSlots()
     flex: 1;
     display: flex;
     flex-direction: row;
-    overflow: hidden;
+    /* 三栏（360 + 弹性预览 + 360）挤不下时，让**这里**出现横向滚动，
+       而不是把整页撑出去被外层裁掉。这个约束只属于本组件，
+       单栏页面（问卷设置）不经过这里，因此不受影响。 */
+    overflow-x: auto;
+    overflow-y: hidden;
     /* 三栏之间留出缝，让底下的 pjsk 渐变背景透出来，整体不那么"硬"。
        左侧原来顶到 0 是因为外面有 80px 的左侧竖排导航占位，导航已并入顶栏，这里补回来。 */
     gap: 16px;

@@ -205,7 +205,15 @@ onMounted(async () => {
   .content {
     flex: 1;
     min-height: 0;
-    min-width: 1300px;
+    /*
+     * 这里原来是 min-width: 1300px —— 三栏编辑器（360 + 弹性预览 + 360）确实需要这么宽，
+     * 但它被挂在了**所有**子路由共用的容器上，于是单栏的「问卷设置」也被强制按 1300px 排版：
+     * 窄一点的分辨率下整页右侧被 overflow:hidden 裁掉，居中计算也对不上视口。
+     *
+     * 现在把这条约束下放到真正需要它的三栏外壳（CommonTemplate 的 .body），
+     * 内容区本身允许收窄，单栏页面就能正常随窗口自适应。
+     */
+    min-width: 0;
     overflow: hidden;
     background: transparent;
   }
