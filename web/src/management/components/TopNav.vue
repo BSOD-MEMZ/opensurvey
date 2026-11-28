@@ -22,11 +22,16 @@
         <i-lucide-sparkles class="sk-navtab__icon" />
         <span>AI 助手</span>
       </button>
-      <span class="login-info__name">
-        <i-lucide-user class="sk-navtab__icon" />
-        {{ userInfo?.username }}
-      </span>
-      <img class="login-info-img" src="/imgs/avatar.webp" alt="" />
+
+      <!-- 头像 + 昵称整体是用户中心入口：昵称/头像/改密码/AI 配置都在那一页 -->
+      <button type="button" class="user-entry" title="用户中心" @click="toUserCenter">
+        <span class="login-info__name">
+          <i-lucide-user class="sk-navtab__icon" />
+          {{ displayName }}
+        </span>
+        <img class="login-info-img" :src="avatarUrl" alt="" />
+      </button>
+
       <button type="button" class="logout" @click="handleLogout">
         <i-lucide-log-out class="sk-navtab__icon" />
         <span>退出</span>
@@ -48,7 +53,8 @@ const router = useRouter()
 const route = useRoute()
 
 const userStore = useUserStore()
-const userInfo = computed(() => userStore.userInfo)
+const displayName = computed(() => userStore.displayName)
+const avatarUrl = computed(() => userStore.avatarUrl)
 
 const menus = [
   { name: 'survey', text: '问卷列表', icon: IconClipboardList },
@@ -66,7 +72,9 @@ const onSelect = (name: string) => {
 
 const toSurvey = () => router.push({ name: 'survey' })
 
-const toAiSettings = () => router.push({ name: 'aiSettings' })
+const toAiSettings = () => router.push({ name: 'userCenter', query: { tab: 'ai' } })
+
+const toUserCenter = () => router.push({ name: 'userCenter' })
 
 const handleLogout = async () => {
   try {
@@ -115,10 +123,36 @@ const handleLogout = async () => {
   font-size: 14px;
   color: var(--sk-ink-2);
 
+  /* 头像 + 昵称整块可点，进用户中心 */
+  .user-entry {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 6px 0 10px;
+    border: 1px solid transparent;
+    border-radius: var(--sk-r-pill);
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--sk-dur) var(--sk-ease),
+      border-color var(--sk-dur) var(--sk-ease);
+
+    &:hover {
+      background: #f2fdfb;
+      border-color: #cdeee8;
+    }
+  }
+
   &__name {
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-weight: 600;
     color: var(--sk-ink);
   }

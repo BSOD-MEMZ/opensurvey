@@ -1,12 +1,24 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { getUserInfo, setUserInfo, clearUserInfo } from '@/management/utils/storage'
+import { getProfile } from '@/management/api/user'
 
 type IUserInfo = {
   username: string
   token: string
 }
+
+/** 用户中心的资料（服务端 `/api/user/profile` 的形状） */
+export type IProfile = {
+  userId: string
+  username: string
+  nickname: string
+  avatar: string
+}
+
+/** 没上传头像时的兜底图，与 TopNav 原来写死的路径保持一致 */
+export const DEFAULT_AVATAR = '/imgs/avatar.webp'
 
 // 服务端 OPENSURVEY_JWT_EXPIRES_IN = 8h（见 server/.env*）。
 // 前端本地登录态按同一个值判定，留 60s 裕量避免「本地还认、服务端已过期」的边界抖动。
@@ -20,6 +32,31 @@ export const useUserStore = defineStore('user', () => {
   const hasLogin = ref(false)
   const loginTime = ref<number | null>(null)
   const initialized = ref(false)
+  /** 昵称 / 头像。登录后异步补拉，拿不到就回落到 username + 默认头像 */
+  const profile = ref<IProfile | null>(null)
+
+  const displayName = computed(
+    () => profile.value?.nickname || profile.value?.username || userInfo.value?.username || ''
+  )
+  const avatarUrl = computed(() => profile.value?.avatar || DEFAULT_AVATAR)
+
+  /**
+   * 拉一次个人资料。
+   * 失败不抛错：顶栏只是少个昵称，不该因为它把整页拦住。
+   */
+  const loadProfile = async () => {
+    if (!hasLogin.value) return null
+    try {
+      const res: any = await getProfile()
+      if (res?.code === 200 && res.data) {
+        profile.value = res.data as IProfile
+        return profile.value
+      }
+    } catch (error) {
+      /* 静默：头像/昵称属于装饰性信息 */
+    }
+    return null
+  }
 
   const init = () => {
     const localData = getUserInfo()
@@ -54,12 +91,27 @@ export const useUserStore = defineStore('user', () => {
       // 每次整页加载（F5 / 直接开链接 / vite 整页刷新）都会走 clearUserInfo() 被踢回登录页。
       loginTime: loginTime.value
     })
+    // 昵称头像不阻塞登录，异步补
+    void loadProfile()
   }
   const logout = () => {
     userInfo.value = null
     hasLogin.value = false
+    profile.value = null
     clearUserInfo()
   }
 
-  return { userInfo, hasLogin, loginTime, initialized, init, login, logout }
+  return {
+    userInfo,
+    hasLogin,
+    loginTime,
+    initialized,
+    profile,
+    displayName,
+    avatarUrl,
+    init,
+    login,
+    logout,
+    loadProfile
+  }
 })

@@ -205,7 +205,18 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../pages/create/CreatePage.vue')
   },
   {
+    // 用户中心：个人资料 / 账号安全 / AI 助手（AI 配置本来就跟着 userId 走，放在这里更符合直觉）
+    path: '/user',
+    name: 'userCenter',
+    meta: {
+      needLogin: true,
+      title: '用户中心'
+    },
+    component: () => import('../pages/user/UserCenterPage.vue')
+  },
+  {
     // AI 助手设置：填自己的 API Key（全局，不针对某份问卷）
+    // 保留这条独立路由，老的收藏/文档链接不至于 404；内容与用户中心的 AI 分区共用
     path: '/settings/ai',
     name: 'aiSettings',
     meta: {
