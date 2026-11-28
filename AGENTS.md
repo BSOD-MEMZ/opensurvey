@@ -22,7 +22,7 @@
 ```
 server/          NestJS 后端（端口 3000）
   src/modules/   auth · survey · surveyResponse · message · file · channel · audit · ai · appManager · upgrade
-  src/models/    TypeORM 实体（MongoDB），20 个
+  src/models/    TypeORM 实体（MongoDB），21 个
   src/guards/    authentication / openAuth / session 三个守卫
   src/securityPlugin/  响应加密 + 插件管理器（onModuleInit 里注册）
   src/utils/checkSign.ts  请求签名校验
@@ -34,7 +34,7 @@ web/             Vue 3 前端，**一个仓库两个 MPA 入口**（dev 端口 8
   src/materials/   题型注册表 + 动态加载器（上游风格，JS/JSX）
   src/common/      两端共用（背景、逻辑引擎、编辑器壳）
 
-docs/            19 篇改造记录与审计报告，**动大功能前先 grep 这里**
+docs/            21 篇改造记录与审计报告，**动大功能前先 grep 这里**
 nginx/           Docker 镜像用的反代配置
 ```
 
@@ -75,8 +75,8 @@ cd web && npm run build-only        # 只出产物，快
 cd web && npm run build             # = vue-tsc 类型检查 + build-only，**上游代码有类型告警，会红**
 
 # 测试
-cd server && npm test               # jest，56 个 spec
-cd server && MONGO_URL=mongodb://127.0.0.1:<端口>/ node scripts/smoke-test.mjs   # 端到端 12 项
+cd server && npm test               # jest，57 个 spec
+cd server && MONGO_URL=mongodb://127.0.0.1:<端口>/ node scripts/smoke-test.mjs   # 端到端 27 项
 
 # Lint（注意：两个 lint 脚本都带 --fix，会直接改文件）
 cd server && npm run lint
@@ -166,7 +166,7 @@ web/src/materials/questions/common/config/basicConfig.js  默认属性
 3. **一个提交只做一件事**：加题型、修 bug、升依赖、清死代码，各自独立。不要把格式化/重命名混进功能提交。
 4. **提交信息**：中文 + Conventional Commits 前缀，scope 用 `web` / `server` / `docs`。
    `feat(web): 新增排序题拖拽`、`fix(server): 修掉答卷导出少一列`、`chore(deps): moment 换 dayjs`。
-5. **新功能顺手补 `docs/`**，按现有编号续（当前到 `19`），和代码放同一个提交。
+5. **新功能顺手补 `docs/`**，按现有编号续（当前到 `21`），和代码放同一个提交。
 6. **只 `git add` 你这次真正改的文件**，不要 `git add -A`——工作区里有别人的在途改动。
 
 ---

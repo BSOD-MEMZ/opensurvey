@@ -145,7 +145,7 @@ async function main() {
         provider: 'deepseek',
         protocol: 'openai',
         baseUrl: 'https://api.deepseek.com',
-        model: 'deepseek-chat',
+        model: 'deepseek-flash',
         apiKey: FAKE_KEY,
         temperature: 0.2,
       },
@@ -192,12 +192,12 @@ async function main() {
         provider: 'deepseek',
         protocol: 'openai',
         baseUrl: 'https://api.deepseek.com',
-        model: 'deepseek-reasoner',
+        model: 'deepseek-v4-pro',
         apiKey: '',
       },
     });
     const saved = (r.json?.data?.providers || []).find((p) => p.provider === 'deepseek');
-    saved?.hasApiKey === true && saved?.model === 'deepseek-reasoner'
+    saved?.hasApiKey === true && saved?.model === 'deepseek-v4-pro'
       ? ok('空 Key 保存保留原 Key 并更新模型')
       : bad('空 Key 保存保留原 Key', `has=${saved?.hasApiKey} model=${saved?.model}`);
   }

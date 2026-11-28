@@ -62,14 +62,22 @@ export interface AIProviderPreset {
 /**
  * 内置预设。
  *
- * 地址与协议依据各官方文档：
+ * 地址与协议依据各官方文档（**模型名会被官方下线，务必随 changelog 复核**；
+ * 最近一次核对：2026-11）：
  *  - OpenAI：`https://api.openai.com/v1`，POST /chat/completions
- *  - DeepSeek：`https://api.deepseek.com`，OpenAI 兼容
+ *  - DeepSeek：`https://api.deepseek.com`，OpenAI 兼容（另有 `/anthropic` 兼容端点）
  *  - Anthropic：`https://api.anthropic.com`，POST /v1/messages
  *  - Moonshot Kimi：`https://api.moonshot.cn/v1`，OpenAI 兼容
  *  - 智谱 GLM：`https://open.bigmodel.cn/api/paas/v4`，OpenAI 兼容
  *  - 阿里云百炼 Qwen：`https://dashscope.aliyuncs.com/compatible-mode/v1`
  *  - Ollama 本地：`http://localhost:11434/v1`，OpenAI 兼容，无需 Key
+ *
+ * 已下线的旧模型名（不要再写回来）：
+ *  - `deepseek-chat` / `deepseek-reasoner` —— 2026-07-24 停用，改用 `deepseek-flash`
+ *    并通过 `thinking` 参数切换思考模式
+ *  - `moonshot-v1-*` —— 全系列已废弃，改用 `kimi-k3*`
+ *  - `claude-opus-4-1` —— 已退役；`claude-sonnet-4-5` 亦已进入退役窗口
+ *  - `gpt-4o` / `gpt-4.1` 系列 —— 已弃用，改用 `gpt-5.4*`
  */
 export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
   {
@@ -80,10 +88,13 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     keyRequired: true,
     keyUrl: 'https://platform.deepseek.com/api_keys',
     models: [
-      { id: 'deepseek-chat', label: 'deepseek-chat', hint: '通用对话，便宜' },
-      { id: 'deepseek-reasoner', label: 'deepseek-reasoner', hint: '带推理，慢但准' },
+      { id: 'deepseek-flash', label: 'deepseek-flash', hint: 'V4.1 Flash，便宜快' },
+      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro', hint: 'V4 Pro，更强更贵' },
     ],
-    note: '国内直连较快，价格低，做问卷体检与数据洞察性价比最高。',
+    note:
+      '国内直连较快，价格低，做问卷体检与数据洞察性价比最高。' +
+      '注意思考模式默认开启（effort=high），且思考模式下 temperature 不生效；' +
+      '若觉得慢或结果不稳定，可在请求里关掉 thinking。',
   },
   {
     id: 'openai',
@@ -93,10 +104,9 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     keyRequired: true,
     keyUrl: 'https://platform.openai.com/api-keys',
     models: [
-      { id: 'gpt-4o-mini', label: 'gpt-4o-mini', hint: '便宜快' },
-      { id: 'gpt-4o', label: 'gpt-4o' },
-      { id: 'gpt-4.1', label: 'gpt-4.1' },
-      { id: 'gpt-4.1-mini', label: 'gpt-4.1-mini' },
+      { id: 'gpt-5.4-mini', label: 'gpt-5.4-mini', hint: '便宜快，推荐默认' },
+      { id: 'gpt-5.4', label: 'gpt-5.4', hint: '旗舰' },
+      { id: 'gpt-5.4-nano', label: 'gpt-5.4-nano', hint: '最便宜' },
     ],
     note: '国内访问可能需要代理，baseUrl 可改成你自己的中转地址。',
   },
@@ -106,11 +116,11 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     protocol: AI_PROTOCOL.ANTHROPIC,
     baseUrl: 'https://api.anthropic.com',
     keyRequired: true,
-    keyUrl: 'https://console.anthropic.com/settings/keys',
+    keyUrl: 'https://platform.claude.com/settings/keys',
     models: [
-      { id: 'claude-sonnet-4-5', label: 'claude-sonnet-4-5', hint: '平衡' },
-      { id: 'claude-opus-4-1', label: 'claude-opus-4-1', hint: '最强，贵' },
-      { id: 'claude-haiku-4-5', label: 'claude-haiku-4-5', hint: '最快最便宜' },
+      { id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5', hint: '平衡，推荐默认' },
+      { id: 'claude-opus-5-5', label: 'claude-opus-5-5', hint: '最强，贵' },
+      { id: 'claude-haiku-5-5', label: 'claude-haiku-5-5', hint: '最快最便宜' },
     ],
     note: '报文格式与 OpenAI 不同（system 是顶层字段），本系统已自动适配。',
   },
@@ -120,12 +130,12 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     protocol: AI_PROTOCOL.OPENAI,
     baseUrl: 'https://api.moonshot.cn/v1',
     keyRequired: true,
-    keyUrl: 'https://platform.moonshot.cn/console/api-keys',
+    keyUrl: 'https://platform.kimi.com/console/api-keys',
     models: [
-      { id: 'moonshot-v1-8k', label: 'moonshot-v1-8k' },
-      { id: 'moonshot-v1-32k', label: 'moonshot-v1-32k', hint: '长问卷够用' },
+      { id: 'kimi-k3.1-pro', label: 'kimi-k3.1-pro', hint: '旗舰' },
+      { id: 'kimi-k3', label: 'kimi-k3', hint: '上一代旗舰' },
     ],
-    note: '中文长文本表现好，适合超长问卷的体检。',
+    note: '中文长文本表现好，适合超长问卷的体检。旧的 moonshot-v1 系列已全线下线。',
   },
   {
     id: 'zhipu',
@@ -133,10 +143,11 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     protocol: AI_PROTOCOL.OPENAI,
     baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
     keyRequired: true,
-    keyUrl: 'https://open.bigmodel.cn/usercenter/apikeys',
+    keyUrl: 'https://bigmodel.cn/usercenter/proj-mgmt/apikeys',
     models: [
-      { id: 'glm-4-flash', label: 'glm-4-flash', hint: '免费额度大' },
-      { id: 'glm-4-plus', label: 'glm-4-plus' },
+      { id: 'glm-5.3-flash', label: 'glm-5.3-flash', hint: '便宜快' },
+      { id: 'glm-5.3', label: 'glm-5.3', hint: '旗舰' },
+      { id: 'glm-5.4', label: 'glm-5.4', hint: '最新旗舰' },
     ],
     note: '注意 baseUrl 是 /api/paas/v4，不是 /v1。',
   },
@@ -148,11 +159,13 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     keyRequired: true,
     keyUrl: 'https://bailian.console.aliyun.com/',
     models: [
-      { id: 'qwen-plus', label: 'qwen-plus' },
-      { id: 'qwen-max', label: 'qwen-max' },
-      { id: 'qwen-turbo', label: 'qwen-turbo', hint: '便宜快' },
+      { id: 'qwen3.7-plus', label: 'qwen3.7-plus', hint: '均衡，推荐默认' },
+      { id: 'qwen3.7-max', label: 'qwen3.7-max', hint: '旗舰' },
+      { id: 'qwen3.7-flash', label: 'qwen3.7-flash', hint: '便宜快' },
     ],
-    note: 'Key 按地域绑定，跨地域调用会 401。',
+    note:
+      'Key 按地域绑定，跨地域调用会 401。新账号也可改用业务空间专属域名' +
+      '（https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1）。',
   },
   {
     id: 'ollama',
@@ -161,8 +174,8 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     baseUrl: 'http://localhost:11434/v1',
     keyRequired: false,
     models: [
-      { id: 'qwen2.5:7b', label: 'qwen2.5:7b' },
-      { id: 'llama3.1:8b', label: 'llama3.1:8b' },
+      { id: 'qwen3.5:9b', label: 'qwen3.5:9b' },
+      { id: 'gemma3:12b', label: 'gemma3:12b' },
     ],
     note: '完全离线，数据不出内网 —— 校园场景最稳妥的选择。不需要 API Key。',
   },
