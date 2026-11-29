@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 由 GitHub Actions 通过 SSH 调用（以 root 运行）：
-#   把 CI 构建好的 dist 原子地切到线上目录，必要时重装生产依赖，重启服务并做健康检查
+#   staging 目录里的 dist 已由 rsync 增量同步好，这里做校验 → 依赖判断 → 原子切换 → 重启 → 健康检查
 # 用法：deploy-remote.sh <commit-sha> <staging-dir>
 set -uo pipefail
 
@@ -19,23 +19,18 @@ die() { log "ERR $*"; exit 1; }
 exec 9>/var/lock/opensurvey-deploy.lock
 flock -n 9 || die "另一个部署正在进行，跳过"
 
-# ---------- 1. 校验并解包 ----------
-[ -f "$STAGE/web-dist.tgz" ] || die "缺少 web 产物"
-[ -f "$STAGE/server-dist.tgz" ] || die "缺少 server 产物"
-
-rm -rf "$STAGE/web" "$STAGE/server" "$STAGE/deps"
-mkdir -p "$STAGE/web" "$STAGE/server"
-tar -xzf "$STAGE/web-dist.tgz" -C "$STAGE/web" || die "解包 web 产物失败"
-tar -xzf "$STAGE/server-dist.tgz" -C "$STAGE/server" || die "解包 server 产物失败"
+# ---------- 1. 校验 ----------
 [ -f "$STAGE/web/dist/management.html" ] || die "web 产物缺少 management.html"
 [ -f "$STAGE/server/dist/main.js" ] || die "server 产物缺少 main.js"
 log "产物校验通过，准备切换 $SHA"
 
-# ---------- 2. package.json 变化时重装生产依赖 ----------
-PKG_SUM=$(sha256sum "$STAGE/package.json" | awk '{print $1}')
+# ---------- 2. 依赖变化时重装生产依赖 ----------
+# 只比较 dependencies（scripts/devDependencies 变动不影响运行时，避免无谓的 3 分钟安装）
+PKG_SUM=$(jq -S '.dependencies // {}' "$STAGE/package.json" | sha256sum | awk '{print $1}')
 DEPS_NEW=""
 if [ "$PKG_SUM" != "$(cat "$APP/.ci-pkg-sha" 2>/dev/null || true)" ]; then
-  log "package.json 有变化，重装生产依赖…"
+  log "dependencies 有变化，重装生产依赖…"
+  rm -rf "$STAGE/deps"
   mkdir -p "$STAGE/deps"
   cp "$STAGE/package.json" "$STAGE/deps/"
   chown -R "$RUN_USER:$RUN_USER" "$STAGE/deps"
@@ -60,11 +55,11 @@ restore() {
 
 cd "$APP/web" || die "找不到 $APP/web"
 [ -d dist ] && mv dist "dist.prev-$TS"
-mv "$STAGE/web/dist" dist || { log "ERR web 切换失败"; restore; die "web 切换失败"; }
+cp -a "$STAGE/web/dist" dist || { log "ERR web 切换失败"; restore; die "web 切换失败"; }
 
 cd "$APP/server" || die "找不到 $APP/server"
 [ -d dist ] && mv dist "dist.prev-$TS"
-mv "$STAGE/server/dist" dist || { log "ERR server 切换失败"; restore; die "server 切换失败"; }
+cp -a "$STAGE/server/dist" dist || { log "ERR server 切换失败"; restore; die "server 切换失败"; }
 
 if [ -n "$DEPS_NEW" ]; then
   [ -d node_modules ] && mv node_modules "node_modules.prev-$TS"
@@ -104,7 +99,7 @@ if [ "$OK" != "1" ]; then
 fi
 log "部署成功：$SHA 已上线"
 
-# ---------- 5. 顺手对齐服务器上的 git 工作区，避免 5 分钟一次的定时任务重复部署 ----------
+# ---------- 5. 对齐服务器上的 git 工作区（失败不影响部署） ----------
 if [ -d "$APP/.git" ]; then
   if runuser -u "$RUN_USER" -- env HOME=/opt/opensurvey \
        git -C "$APP" -c safe.directory="$APP" fetch --prune origin main >>"$LOG" 2>&1; then
@@ -116,5 +111,6 @@ if [ -d "$APP/.git" ]; then
   fi
 fi
 
-rm -rf "$STAGE"
+# staging 保留下来给下次 rsync 做增量比对，只清掉临时依赖目录
+rm -rf "$STAGE/deps"
 log "完成"

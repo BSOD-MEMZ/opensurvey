@@ -1,6 +1,6 @@
 name: Build & Deploy
 
-# push 到 main → 在 GitHub 托管机器上构建前后端 → 把产物推到服务器并重启
+# push 到 main → 在 GitHub 托管机器上构建前后端 → rsync 增量同步到服务器 → 切换 + 重启
 # 服务器是 2C/1.6G 的小机器，vite 构建会把内存打满、连 sshd 都失去响应，
 # 所以构建一律放在 CI 里做，服务器只负责接收产物和重启。
 
@@ -54,14 +54,15 @@ jobs:
           NODE_ENV: production
           NODE_OPTIONS: --max-old-space-size=4096
 
-      - name: 打包产物
+      - name: 整理产物
         run: |
           set -euo pipefail
-          rm -rf release && mkdir -p release
-          tar -czf release/web-dist.tgz -C web dist
-          tar -czf release/server-dist.tgz -C server dist
+          rm -rf release && mkdir -p release/web-dist release/server-dist
+          cp -a web/dist/. release/web-dist/
+          cp -a server/dist/. release/server-dist/
           cp server/package.json release/
-          ls -lh release/
+          du -sh release/web-dist release/server-dist
+          find release/web-dist -type f | wc -l
 
       - name: 上传构建产物
         uses: actions/upload-artifact@v4
@@ -74,7 +75,7 @@ jobs:
     name: 部署到生产服务器
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: 检出代码（取远端部署脚本）
         uses: actions/checkout@v4
@@ -83,7 +84,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: dist-${{ github.sha }}
-          path: release
+          path: artifacts
 
       - name: 准备 SSH
         env:
@@ -97,17 +98,29 @@ jobs:
           ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           chmod 600 ~/.ssh/known_hosts
 
-      - name: 上传产物到服务器
+      - name: rsync 增量同步
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           set -euo pipefail
-          STAGE="/tmp/opensurvey-release-${GITHUB_SHA::12}"
-          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "rm -rf '$STAGE' && mkdir -p '$STAGE'"
-          scp -i ~/.ssh/deploy_key release/web-dist.tgz release/server-dist.tgz release/package.json \
-              "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
-          scp -i ~/.ssh/deploy_key .github/scripts/deploy-remote.sh "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
+          STAGE=/tmp/opensurvey-release
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=15 -o ServerAliveCountMax=6"
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$STAGE/web/dist' '$STAGE/server/dist'"
+          sync_dir() {
+            for i in 1 2 3; do
+              rsync -a --delete --partial --timeout=180 --info=stats1 -e "$SSH_CMD" \
+                "artifacts/$1/" "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/$2/" && return 0
+              echo "rsync $1 第 $i 次失败，10 秒后重试"
+              sleep 10
+            done
+            return 1
+          }
+          sync_dir web-dist web/dist
+          sync_dir server-dist server/dist
+          rsync -a --partial --timeout=60 -e "$SSH_CMD" \
+            artifacts/package.json .github/scripts/deploy-remote.sh \
+            "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
 
       - name: 远端切换 + 重启 + 健康检查
         env:
@@ -115,6 +128,6 @@ jobs:
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           set -euo pipefail
-          STAGE="/tmp/opensurvey-release-${GITHUB_SHA::12}"
+          STAGE=/tmp/opensurvey-release
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
             "bash '$STAGE/deploy-remote.sh' '${{ github.sha }}' '$STAGE'"
