@@ -150,4 +150,46 @@ export class AuditLogService {
       take: limit,
     });
   }
+
+  /**
+   * 全站审计（管理员面板用）。
+   * 只能按「谁 / 什么动作 / 什么对象类型」筛，不提供全文搜索：
+   * 审计表只增不减，全文正则扫描在数据量大时会拖垮数据库。
+   */
+  async listAll({
+    pageNum,
+    pageSize,
+    action,
+    actorId,
+    targetType,
+  }: {
+    pageNum: number;
+    pageSize: number;
+    action?: string;
+    actorId?: string;
+    targetType?: string;
+  }) {
+    const where: Record<string, any> = {};
+    if (action) {
+      where.action = action;
+    }
+    if (actorId) {
+      where.actorId = actorId;
+    }
+    if (targetType) {
+      where.targetType = targetType;
+    }
+    const [list, total] = await this.auditLogRepository.findAndCount({
+      where,
+      take: pageSize,
+      skip: (pageNum - 1) * pageSize,
+      order: { createdAt: -1 },
+    });
+    return { list, total };
+  }
+
+  /** 某类动作的总次数（概览页统计 AI 调用量之类） */
+  async countByAction(action: string) {
+    return this.auditLogRepository.count({ action });
+  }
 }

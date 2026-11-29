@@ -673,6 +673,141 @@ async function main() {
     }
   } catch (e) { bad('回收数据表接口', e.message); }
 
+  /* 14. 管理员面板：提权 → 概览 / 用户 / 问卷 / 审计 → 权限边界 */
+  try {
+    const db = await mongo();
+    await db.collection('user').updateOne({ username }, { $set: { role: 'admin' } });
+    ok('直接改库提权（等价 grant-admin）', `${username} → admin`);
+  } catch (e) { bad('管理员提权', e.message); }
+
+  try {
+    const r = await api('GET', '/api/admin/overview', { token });
+    if (r.json?.code === 200 && typeof r.json.data?.userCount === 'number') {
+      ok('管理员概览', `users=${r.json.data.userCount} surveys=${r.json.data.surveyCount} responses=${r.json.data.responseCount}`);
+    } else bad('管理员概览', r.text.slice(0, 300));
+  } catch (e) { bad('管理员概览', e.message); }
+
+  try {
+    const r = await api('GET', `/api/admin/users?keyword=${encodeURIComponent(username)}`, { token });
+    const list = r.json?.data?.list || [];
+    const me = list.find((item) => item.username === username);
+    if (r.json?.code === 200 && me?.role === 'admin' && me.isSelf) {
+      const leaked = list.some((item) => 'password' in item);
+      if (leaked) bad('管理员用户列表', '返回了 password 字段');
+      else ok('管理员用户列表', `${list.length} 条，role/isSelf 正确且不含密码`);
+    } else bad('管理员用户列表', r.text.slice(0, 300));
+  } catch (e) { bad('管理员用户列表', e.message); }
+
+  /* 建 → 用自己的账号建问卷 → 停用 → 登录被拒 → 连问卷一起删除 */
+  let tempUserId = null;
+  let tempSurveyId = null;
+  const tempUsername = `smoke_${suffix}_tmp`;
+  try {
+    const r = await api('POST', '/api/admin/users', {
+      body: { username: tempUsername, password: 'Temp1234!', role: 'user' },
+      token,
+    });
+    tempUserId = r.json?.data?.id || null;
+    if (r.json?.code === 200 && tempUserId) ok('管理员新建用户', tempUsername);
+    else bad('管理员新建用户', r.text.slice(0, 300));
+  } catch (e) { bad('管理员新建用户', e.message); }
+
+  if (tempUserId) {
+    // 先以该用户身份建一份问卷，才能验证「删除用户时连带处理问卷」
+    try {
+      const login = await api('POST', '/api/auth/login', {
+        body: { username: tempUsername, password: 'Temp1234!' },
+      });
+      const tempToken = pick(login.json, ['token']);
+      const r = await api('POST', '/api/survey/createSurvey', {
+        body: {
+          title: `待删除用户的问卷 ${suffix}`,
+          remark: '',
+          surveyType: 'normal',
+          createMethod: null,
+          createFrom: null,
+          groupId: null,
+          questionList: [],
+        },
+        token: tempToken,
+      });
+      tempSurveyId = pick(r.json, ['id', 'surveyId', 'surveyPath']);
+      if (r.json?.code === 200 && tempSurveyId) ok('临时用户创建问卷', `surveyId=${tempSurveyId}`);
+      else bad('临时用户创建问卷', r.text.slice(0, 300));
+    } catch (e) { bad('临时用户创建问卷', e.message); }
+
+    try {
+      const r = await api('PATCH', `/api/admin/users/${tempUserId}`, { body: { disabled: true }, token });
+      if (r.json?.code === 200) ok('管理员停用用户', tempUsername);
+      else bad('管理员停用用户', r.text.slice(0, 300));
+    } catch (e) { bad('管理员停用用户', e.message); }
+
+    try {
+      const r = await api('POST', '/api/auth/login', {
+        body: { username: tempUsername, password: 'Temp1234!' },
+      });
+      if (r.json?.code === 1003 && /停用/.test(r.text)) ok('停用账号登录被拒', r.json.message);
+      else bad('停用账号登录被拒', r.text.slice(0, 300));
+    } catch (e) { bad('停用账号登录被拒', e.message); }
+
+    try {
+      const r = await api('DELETE', `/api/admin/users/${tempUserId}?deleteSurveys=true`, { token });
+      const db = await mongo();
+      const surveyDoc = tempSurveyId
+        ? await db.collection('surveyMeta').findOne({ _id: new ObjectId(tempSurveyId) })
+        : null;
+      const okDelete = r.json?.code === 200 && r.json.data?.deletedSurveys >= 1;
+      const okSurvey = tempSurveyId ? surveyDoc?.isCompleteDeleted === true : true;
+      if (okDelete && okSurvey) ok('删除用户并连带删除问卷', `${r.json.data.deletedSurveys} 份问卷已打标`);
+      else bad('删除用户并连带删除问卷', r.text.slice(0, 300));
+    } catch (e) { bad('删除用户并连带删除问卷', e.message); }
+  }
+
+  try {
+    const r = await api('GET', `/api/admin/surveys?keyword=${encodeURIComponent(`冒烟测试问卷 ${suffix}`)}`, { token });
+    const row = (r.json?.data?.list || []).find((item) => item.id === surveyId);
+    if (r.json?.code === 200 && row) {
+      ok('管理员问卷列表', `title=${row.title} owner=${row.ownerName} 答卷=${row.responseCount}`);
+      if (!(row.responseCount >= 1)) bad('问卷答卷数统计', `期望 ≥1，实际 ${row.responseCount}`);
+    } else bad('管理员问卷列表', r.text.slice(0, 300));
+  } catch (e) { bad('管理员问卷列表', e.message); }
+
+  try {
+    const r = await api('PATCH', `/api/admin/surveys/${surveyId}`, { body: { action: 'archive' }, token });
+    const db = await mongo();
+    const doc = await db.collection('surveyMeta').findOne({ _id: new ObjectId(surveyId) });
+    if (r.json?.code === 200 && doc?.isDeleted === true) ok('管理员归档问卷', 'surveyMeta.isDeleted=true');
+    else bad('管理员归档问卷', r.text.slice(0, 300));
+  } catch (e) { bad('管理员归档问卷', e.message); }
+
+  try {
+    const r = await api('PATCH', `/api/admin/surveys/${surveyId}`, { body: { action: 'restore' }, token });
+    const db = await mongo();
+    const doc = await db.collection('surveyMeta').findOne({ _id: new ObjectId(surveyId) });
+    if (r.json?.code === 200 && !doc?.isDeleted) ok('管理员恢复问卷', 'surveyMeta.isDeleted 已清空');
+    else bad('管理员恢复问卷', r.text.slice(0, 300));
+  } catch (e) { bad('管理员恢复问卷', e.message); }
+
+  try {
+    const r = await api('GET', '/api/admin/audit-logs?action=admin.user.create', { token });
+    if (r.json?.code === 200 && (r.json.data?.total || 0) >= 1) {
+      ok('管理员审计日志', `admin.user.create 共 ${r.json.data.total} 条`);
+    } else bad('管理员审计日志', r.text.slice(0, 300));
+  } catch (e) { bad('管理员审计日志', e.message); }
+
+  /* 普通用户必须被 AdminGuard 拦住（1003，且不能被当成登录失效 1001） */
+  try {
+    const normalName = `smoke_${suffix}_normal`;
+    await api('POST', '/api/auth/register', { body: { username: normalName, password: 'Normal1234!' } });
+    const login = await api('POST', '/api/auth/login', {
+      body: { username: normalName, password: 'Normal1234!' },
+    });
+    const normalToken = pick(login.json, ['token']);
+    const r = await api('GET', '/api/admin/overview', { token: normalToken });
+    if (r.json?.code === 1003) ok('普通用户访问管理员接口被拒', `code=${r.json.code} ${r.json.message}`);
+    else bad('普通用户访问管理员接口被拒', r.text.slice(0, 300));
+  } catch (e) { bad('普通用户权限边界', e.message); }
+
   return finish();
 }
 

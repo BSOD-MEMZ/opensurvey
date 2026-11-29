@@ -95,6 +95,14 @@ export class AuthController {
         EXCEPTION_CODE.USER_PASSWORD_WRONG,
       );
     }
+    // 密码对了也要看是否被管理员停用。放在密码校验之后，
+    // 避免拿登录接口探测「某个账号是否被停用」。
+    if (user.disabled === true) {
+      throw new HttpException(
+        '账号已被停用，请联系管理员',
+        EXCEPTION_CODE.NO_PERMISSION,
+      );
+    }
     let token;
     try {
       token = await this.authService.generateToken({

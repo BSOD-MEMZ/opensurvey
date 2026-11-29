@@ -61,6 +61,9 @@ describe('UserService', () => {
     expect(createSpy).toHaveBeenCalledWith({
       username: userInfo.username,
       password: expect.any(String),
+      // 新用户一律是普通用户且未停用；角色只能由管理员/启动配置提升
+      role: 'user',
+      disabled: false,
     });
     expect(saveSpy).toHaveBeenCalled();
     expect(user).toEqual(userInfo);

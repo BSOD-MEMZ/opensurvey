@@ -48,6 +48,7 @@ import { ShareResult } from './models/shareResult.entity';
 import { AppManagerModule } from './modules/appManager/appManager.module';
 import { AIModule } from './modules/ai/ai.module';
 import { AIConfig } from './models/aiConfig.entity';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -125,6 +126,7 @@ import { AIConfig } from './models/aiConfig.entity';
     AppManagerModule,
     AuditModule,
     AIModule,
+    AdminModule,
   ],
   controllers: [],
   providers: [

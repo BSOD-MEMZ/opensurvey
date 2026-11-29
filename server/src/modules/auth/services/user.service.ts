@@ -5,6 +5,7 @@ import { User } from 'src/models/user.entity';
 import { HttpException } from 'src/exceptions/httpException';
 import { EXCEPTION_CODE } from 'src/enums/exceptionCode';
 import { hash256 } from 'src/utils/hash256';
+import { USER_ROLE, normalizeRole } from 'src/enums/user';
 import { ObjectId } from 'mongodb';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class UserService {
   async createUser(userInfo: {
     username: string;
     password: string;
+    role?: USER_ROLE;
   }): Promise<User> {
     const existingUser = await this.userRepository.findOne({
       where: { username: userInfo.username },
@@ -29,6 +31,8 @@ export class UserService {
     const newUser = this.userRepository.create({
       username: userInfo.username,
       password: hash256(userInfo.password),
+      role: normalizeRole(userInfo.role),
+      disabled: false,
     });
 
     return this.userRepository.save(newUser);
@@ -150,11 +154,15 @@ export class UserService {
 
   /** 对外暴露的用户资料形状：**永远不带 password** */
   toProfile(user: User) {
+    const role = normalizeRole(user.role);
     return {
       userId: user._id.toString(),
       username: user.username,
       nickname: user.nickname || user.username,
       avatar: user.avatar || '',
+      role,
+      isAdmin: role === USER_ROLE.ADMIN,
+      disabled: user.disabled === true,
     };
   }
 }

@@ -36,6 +36,10 @@ export class AuthService {
     if (!user) {
       throw new Error('用户不存在');
     }
+    // 每次鉴权都回查用户，所以「停用」能立刻生效，不用等 token 过期
+    if (user.disabled === true) {
+      throw new Error('账号已被停用');
+    }
     return user;
   }
 }

@@ -32,6 +32,16 @@ export enum AUDIT_ACTION {
   COLLABORATOR_UPDATE = 'collaborator.update',
   /** 调用 AI 能力（体检 / 洞察 / 编码 / 生成） */
   AI_INVOKE = 'ai.invoke',
+  /** 管理员在后台建用户 */
+  ADMIN_USER_CREATE = 'admin.user.create',
+  /** 管理员改用户（角色 / 停用 / 重置密码 / 昵称） */
+  ADMIN_USER_UPDATE = 'admin.user.update',
+  /** 管理员删用户 */
+  ADMIN_USER_DELETE = 'admin.user.delete',
+  /** 管理员归档 / 恢复问卷 */
+  ADMIN_SURVEY_UPDATE = 'admin.survey.update',
+  /** 管理员彻底删除问卷 */
+  ADMIN_SURVEY_DELETE = 'admin.survey.delete',
   /** 登录 / 登出 */
   AUTH_LOGIN = 'auth.login',
   AUTH_LOGOUT = 'auth.logout',
