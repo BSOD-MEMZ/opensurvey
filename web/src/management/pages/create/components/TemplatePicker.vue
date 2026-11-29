@@ -2,7 +2,6 @@
   <div class="template-picker">
     <div class="template-picker__head">
       <span class="template-picker__title">从模板开始</span>
-      <span class="template-picker__tip">选一个最接近的，改改文案就能发；也可以直接跳过，从空白填</span>
     </div>
 
     <div class="template-picker__grid">
@@ -27,17 +26,10 @@
         <i-lucide-check v-if="selectedId === template.id" class="template-card__check" />
       </button>
     </div>
-
-    <p v-if="appliedHint" class="template-picker__applied">
-      <i-lucide-info class="template-picker__applied-icon" />
-      {{ appliedHint }}
-    </p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-
 import { SURVEY_TEMPLATES, type SurveyTemplate } from '../templates'
 import IconFileText from '~icons/lucide/file-text'
 import IconGraduationCap from '~icons/lucide/graduation-cap'
@@ -51,7 +43,7 @@ interface Props {
   selectedId?: string
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   selectedId: ''
 })
 
@@ -69,18 +61,6 @@ const ICON_MAP: Record<string, any> = {
   'clipboard-check': IconClipboardCheck,
   'file-plus': IconFilePlus
 }
-
-const selected = computed(() => templates.find((item) => item.id === props.selectedId))
-
-const appliedHint = computed(() => {
-  const template = selected.value
-  if (!template) return ''
-  if (!template.questions.length) {
-    // 「空白问卷」不是真的模板，只是把已选模板清掉
-    return '已清空模板，将从空白问卷开始。'
-  }
-  return `已应用「${template.title}」：${template.questions.length} 道题，创建后可直接在编辑器里改。`
-})
 
 const onSelect = (template: SurveyTemplate) => {
   emit('select', template)
@@ -107,36 +87,10 @@ const onSelect = (template: SurveyTemplate) => {
     color: var(--sk-ink);
   }
 
-  &__tip {
-    font-size: 12px;
-    line-height: 1.6;
-    color: var(--sk-ink-3);
-  }
-
   &__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
-  }
-
-  &__applied {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    margin: 12px 0 0;
-    padding: 9px 12px;
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--sk-teal-ink, #1f8a7d);
-    background: rgba(119, 238, 221, 0.14);
-    border-radius: var(--sk-r-sm);
-  }
-
-  &__applied-icon {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    margin-top: 3px;
   }
 }
 

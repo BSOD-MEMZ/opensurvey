@@ -8,31 +8,9 @@
         <div class="webhook-bar__title">
           <i-lucide-webhook class="webhook-bar__icon" />
           <h2>Webhook 推送</h2>
-          <span class="webhook-bar__hint">
-            每收到一份答卷就向你配置的地址 POST 一份 JSON；签名头可校验来源与完整性
-          </span>
         </div>
         <el-button type="primary" @click="openCreate">新建 Webhook</el-button>
       </div>
-
-      <el-alert
-        class="webhook-note"
-        type="info"
-        :closable="false"
-        show-icon
-        title="接收端如何校验签名"
-      >
-        <p>
-          设置密钥后，我们会在请求头带上
-          <code>X-OpenSurvey-Signature: sha256=&lt;hex&gt;</code>。把收到的<strong>原始 body 字符串</strong>
-          用同一密钥做 HMAC-SHA256，结果与签名值比对即可。另带
-          <code>X-OpenSurvey-Timestamp</code> 与 <code>X-OpenSurvey-Event</code>。
-        </p>
-        <p>
-          推送失败会自动重试（仅在网络异常或 5xx 时），指数退避 0 / 1 / 3 / 6 / 10 秒；
-          4xx 不重试。
-        </p>
-      </el-alert>
 
       <el-table v-loading="loading" :data="list" class="webhook-table" empty-text="还没有配置 Webhook">
         <el-table-column label="名称" min-width="160">
@@ -104,7 +82,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import 'element-plus/theme-chalk/src/message.scss'
 import 'element-plus/theme-chalk/src/message-box.scss'
 import 'element-plus/theme-chalk/src/tag.scss'
-import 'element-plus/theme-chalk/src/alert.scss'
 
 import TopNav from '@/management/components/TopNav.vue'
 import SurveyNav from '@/management/components/SurveyNav.vue'
@@ -294,28 +271,6 @@ onMounted(load)
     font-size: 17px;
     font-weight: 700;
     color: var(--sk-ink);
-  }
-
-  &__hint {
-    font-size: 12px;
-    color: var(--sk-ink-3);
-  }
-}
-
-.webhook-note {
-  margin-bottom: 14px;
-
-  p {
-    margin: 4px 0;
-    font-size: 12px;
-    line-height: 1.7;
-  }
-
-  code {
-    padding: 1px 5px;
-    font-size: 12px;
-    background: #eef4f7;
-    border-radius: 4px;
   }
 }
 

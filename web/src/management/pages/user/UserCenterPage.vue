@@ -83,7 +83,6 @@
           <div v-else-if="active === 'security'" class="uc-card">
             <header class="uc-card__head">
               <h2>账号安全</h2>
-              <p>修改密码需要先验证原密码。改完后当前登录态继续有效，其他设备需重新登录。</p>
             </header>
 
             <el-form label-width="96px" label-position="left" class="uc-form" @submit.prevent>
