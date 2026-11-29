@@ -9,10 +9,6 @@
     >
     </RuleNodeView>
 
-    <div class="no-logic" v-if="list.length === 0">
-      <img src="/imgs/icons/unselected.webp" />
-    </div>
-
     <el-button type="primary" plain class="add" @click="handleAdd">
       <i-lucide-plus class="plus-icon" /> 新增显示逻辑
     </el-button>
@@ -82,17 +78,6 @@ defineExpose({
     .plus-icon {
       margin-right: 5px;
     }
-  }
-}
-
-.no-logic {
-  padding: 100px 0 50px 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  img {
-    width: 200px;
   }
 }
 </style>
