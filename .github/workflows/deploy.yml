@@ -1,0 +1,125 @@
+name: Build & Deploy
+
+# push 到 main → 在 GitHub 托管机器上构建前后端 → 把产物推到服务器并重启
+# 服务器是 2C/1.6G 的小机器，vite 构建会把内存打满、连 sshd 都失去响应，
+# 所以构建一律放在 CI 里做，服务器只负责接收产物和重启。
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'server/**'
+      - 'web/**'
+      - '.github/workflows/deploy.yml'
+      - '.github/scripts/deploy-remote.sh'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22'
+
+jobs:
+  build:
+    name: 构建前端 + 后端
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            server/package-lock.json
+            web/package-lock.json
+
+      - name: 安装依赖（server）
+        run: npm install --prefix server --no-audit --no-fund
+
+      - name: 安装依赖（web）
+        run: npm install --prefix web --no-audit --no-fund
+
+      - name: 构建后端（nest build）
+        run: npm run build --prefix server
+
+      - name: 构建前端（vite build）
+        run: npm run build-only --prefix web
+        env:
+          NODE_ENV: production
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: 打包产物
+        run: |
+          set -euo pipefail
+          rm -rf release && mkdir -p release
+          tar -czf release/web-dist.tgz -C web dist
+          tar -czf release/server-dist.tgz -C server dist
+          cp server/package.json server/package-lock.json release/
+          ls -lh release/
+
+      - name: 上传构建产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: release/
+          retention-days: 7
+
+  deploy:
+    name: 部署到生产服务器
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: 检出代码（取远端部署脚本）
+        uses: actions/checkout@v4
+
+      - name: 下载构建产物
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ github.sha }}
+          path: release
+
+      - name: 准备 SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 600 ~/.ssh/known_hosts
+
+      - name: 上传产物到服务器
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          STAGE="/tmp/opensurvey-release-${GITHUB_SHA::12}"
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "rm -rf '$STAGE' && mkdir -p '$STAGE'"
+          scp -i ~/.ssh/deploy_key release/web-dist.tgz release/server-dist.tgz \
+              release/package.json release/package-lock.json \
+              "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
+          scp -i ~/.ssh/deploy_key .github/scripts/deploy-remote.sh "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
+
+      - name: 远端切换 + 重启 + 健康检查
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          STAGE="/tmp/opensurvey-release-${GITHUB_SHA::12}"
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
+            "bash '$STAGE/deploy-remote.sh' '${{ github.sha }}' '$STAGE'"
