@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 由 GitHub Actions 通过 SSH 调用（以 root 运行）：
-#   把 CI 构建好的 dist 原子地切到线上目录，必要时重建生产依赖，重启服务并做健康检查
+#   把 CI 构建好的 dist 原子地切到线上目录，必要时重装生产依赖，重启服务并做健康检查
 # 用法：deploy-remote.sh <commit-sha> <staging-dir>
 set -uo pipefail
 
@@ -31,18 +31,18 @@ tar -xzf "$STAGE/server-dist.tgz" -C "$STAGE/server" || die "解包 server 产�
 [ -f "$STAGE/server/dist/main.js" ] || die "server 产物缺少 main.js"
 log "产物校验通过，准备切换 $SHA"
 
-# ---------- 2. 依赖变化时重建生产依赖 ----------
-LOCK_SUM=$(sha256sum "$STAGE/package-lock.json" | awk '{print $1}')
+# ---------- 2. package.json 变化时重装生产依赖 ----------
+PKG_SUM=$(sha256sum "$STAGE/package.json" | awk '{print $1}')
 DEPS_NEW=""
-if [ "$LOCK_SUM" != "$(cat "$APP/.ci-lock-sha" 2>/dev/null || true)" ]; then
-  log "package-lock 有变化，重建生产依赖…"
+if [ "$PKG_SUM" != "$(cat "$APP/.ci-pkg-sha" 2>/dev/null || true)" ]; then
+  log "package.json 有变化，重装生产依赖…"
   mkdir -p "$STAGE/deps"
-  cp "$STAGE/package.json" "$STAGE/package-lock.json" "$STAGE/deps/"
+  cp "$STAGE/package.json" "$STAGE/deps/"
   chown -R "$RUN_USER:$RUN_USER" "$STAGE/deps"
   if ! runuser -u "$RUN_USER" -- env HOME=/opt/opensurvey \
         PATH=/usr/local/bin:/usr/bin:/bin \
-        npm ci --omit=dev --no-audit --no-fund --prefix "$STAGE/deps" >>"$LOG" 2>&1; then
-    die "npm ci 失败，线上仍是旧版本，未做任何切换"
+        npm install --omit=dev --no-audit --no-fund --prefix "$STAGE/deps" >>"$LOG" 2>&1; then
+    die "npm install 失败，线上仍是旧版本，未做任何切换"
   fi
   DEPS_NEW="$STAGE/deps/node_modules"
 fi
@@ -75,8 +75,8 @@ chown -R "$RUN_USER:$RUN_USER" "$APP/web/dist" "$APP/server/dist"
 printf '%s\n' "$SHA" > "$APP/.ci-built"
 chown "$RUN_USER:$RUN_USER" "$APP/.ci-built"
 if [ -n "$DEPS_NEW" ]; then
-  printf '%s\n' "$LOCK_SUM" > "$APP/.ci-lock-sha"
-  chown "$RUN_USER:$RUN_USER" "$APP/.ci-lock-sha"
+  printf '%s\n' "$PKG_SUM" > "$APP/.ci-pkg-sha"
+  chown "$RUN_USER:$RUN_USER" "$APP/.ci-pkg-sha"
 fi
 
 # 只保留最近 3 份回滚备份
@@ -87,22 +87,24 @@ cd "$APP/server" && ls -1dt dist.prev-* node_modules.prev-* 2>/dev/null | tail -
 log "重启 opensurvey…"
 systemctl restart opensurvey || { log "ERR 重启失败"; restore; die "重启失败"; }
 
+OK=0
 for _ in $(seq 1 30); do
   if curl -fsS --max-time 3 http://127.0.0.1:3000/api/upgrade/upgradeFeatureStatus >/dev/null 2>&1 \
      && curl -fsS --max-time 3 -H 'Accept: text/html' http://127.0.0.1/management >/dev/null 2>&1; then
-    log "部署成功：$SHA 已上线"
+    OK=1
     break
   fi
   sleep 2
 done
 
-if ! curl -fsS --max-time 3 -H 'Accept: text/html' http://127.0.0.1/management >/dev/null 2>&1; then
+if [ "$OK" != "1" ]; then
   log "ERR 健康检查失败"
   restore
   die "健康检查失败，已回滚"
 fi
+log "部署成功：$SHA 已上线"
 
-# ---------- 5. 顺手把服务器上的 git 工作区对齐，避免 5 分钟一次的定时任务重复部署 ----------
+# ---------- 5. 顺手对齐服务器上的 git 工作区，避免 5 分钟一次的定时任务重复部署 ----------
 if [ -d "$APP/.git" ]; then
   if runuser -u "$RUN_USER" -- env HOME=/opt/opensurvey \
        git -C "$APP" -c safe.directory="$APP" fetch --prune origin main >>"$LOG" 2>&1; then

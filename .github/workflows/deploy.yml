@@ -38,10 +38,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: |
-            server/package-lock.json
-            web/package-lock.json
 
       - name: 安装依赖（server）
         run: npm install --prefix server --no-audit --no-fund
@@ -64,7 +60,7 @@ jobs:
           rm -rf release && mkdir -p release
           tar -czf release/web-dist.tgz -C web dist
           tar -czf release/server-dist.tgz -C server dist
-          cp server/package.json server/package-lock.json release/
+          cp server/package.json release/
           ls -lh release/
 
       - name: 上传构建产物
@@ -78,7 +74,7 @@ jobs:
     name: 部署到生产服务器
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: 检出代码（取远端部署脚本）
         uses: actions/checkout@v4
@@ -109,8 +105,7 @@ jobs:
           set -euo pipefail
           STAGE="/tmp/opensurvey-release-${GITHUB_SHA::12}"
           ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" "rm -rf '$STAGE' && mkdir -p '$STAGE'"
-          scp -i ~/.ssh/deploy_key release/web-dist.tgz release/server-dist.tgz \
-              release/package.json release/package-lock.json \
+          scp -i ~/.ssh/deploy_key release/web-dist.tgz release/server-dist.tgz release/package.json \
               "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
           scp -i ~/.ssh/deploy_key .github/scripts/deploy-remote.sh "$DEPLOY_USER@$DEPLOY_HOST:$STAGE/"
 
