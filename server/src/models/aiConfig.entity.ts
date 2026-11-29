@@ -28,7 +28,6 @@ export class AIConfig extends BaseEntity {
    *   model: string;
    *   apiKeyEnc: string;       密文
    *   apiKeyLast4: string;     仅用于展示掩码
-   *   temperature?: number;
    *   maxTokens?: number;
    *   updatedAt?: string;
    * }>

@@ -19,20 +19,6 @@
         />
       </header>
 
-      <!-- 安全说明：这是用户最关心的，放最前面说清楚 -->
-      <el-alert class="ai-security" type="success" :closable="false" show-icon>
-        <template #title>你的 Key 怎么存的</template>
-        <ul class="ai-security__list">
-          <li>落库前用 <strong>AES-256-GCM</strong> 加密，库里没有明文。</li>
-          <li>接口只回传尾部 4 位掩码，任何页面都读不回完整 Key。</li>
-          <li>每次调用都有审计记录（谁、何时、哪份问卷、用了什么模型）。</li>
-          <li>
-            答卷的自由文本默认<strong>不会</strong>外发；要开「开放题编码」需在这里显式授权，
-            且发送前会做手机号/身份证/邮箱脱敏。
-          </li>
-        </ul>
-      </el-alert>
-
       <div class="ai-layout">
         <!-- 左侧：服务商列表 -->
         <aside class="ai-providers">
@@ -80,8 +66,6 @@
             </a>
           </h2>
 
-          <p v-if="currentPreset?.note" class="ai-form__note">{{ currentPreset.note }}</p>
-
           <el-form :model="form" label-width="110px" label-position="left">
             <el-form-item label="接口地址" required>
               <el-input v-model="form.baseUrl" placeholder="https://api.example.com/v1" />
@@ -106,9 +90,6 @@
                   :value="model.id"
                 />
               </el-select>
-              <div class="ai-form__tip">
-                模型名迭代很快，列表只是建议 —— 也可以直接手动输入。
-              </div>
             </el-form-item>
 
             <el-form-item label="API Key">
@@ -118,21 +99,10 @@
                 show-password
                 :placeholder="
                   hasConfig(form.provider)
-                    ? `已保存（${configOf(form.provider)?.apiKeyMask}），留空表示不修改`
-                    : currentPreset?.keyRequired === false
-                      ? '本地模型通常不需要 Key，可留空'
-                      : '粘贴你的 API Key'
+                    ? `已保存（${configOf(form.provider)?.apiKeyMask}）`
+                    : '粘贴你的 API Key'
                 "
               />
-              <div class="ai-form__tip">
-                只在这里提交一次，之后服务端只回传掩码。换 Key 时直接贴新的即可。
-              </div>
-            </el-form-item>
-
-            <el-form-item label="温度">
-              <el-slider v-model="form.temperature" :min="0" :max="2" :step="0.1" class="ai-form__slider" />
-              <span class="ai-form__value">{{ form.temperature }}</span>
-              <div class="ai-form__tip">越低越稳定。问卷体检建议 0.2，生成问卷建议 0.7。</div>
             </el-form-item>
 
             <el-form-item>
@@ -173,10 +143,7 @@
           <div class="ai-conf-row">
             <div class="ai-conf-row__text">
               <strong>允许把开放题的自由文本发给模型</strong>
-              <p>
-                默认关闭。开放题里常有姓名、电话、学号，打开后「开放题主题编码」才能用，
-                发送前会自动脱敏手机号 / 身份证 / 邮箱。
-              </p>
+              <p>发送前会自动脱敏手机号 / 身份证 / 邮箱。</p>
             </div>
             <el-switch v-model="settings.allowFreeText" @change="saveSettings" />
           </div>
@@ -192,7 +159,6 @@ import 'element-plus/theme-chalk/src/message.scss'
 import 'element-plus/theme-chalk/src/message-box.scss'
 import 'element-plus/theme-chalk/src/alert.scss'
 import 'element-plus/theme-chalk/src/tag.scss'
-import 'element-plus/theme-chalk/src/slider.scss'
 
 import {
   getAiPresets,
@@ -221,8 +187,7 @@ const form = reactive({
   protocol: 'openai',
   baseUrl: '',
   model: '',
-  apiKey: '',
-  temperature: 0.3
+  apiKey: ''
 })
 
 const saving = ref(false)
@@ -251,7 +216,6 @@ const selectPreset = (preset: any) => {
   form.model = saved?.model || preset.models?.[0]?.id || ''
   // Key 永远不回填 —— 前端只有掩码
   form.apiKey = ''
-  form.temperature = typeof saved?.temperature === 'number' ? saved.temperature : 0.3
 }
 
 const applyConfig = (data: any) => {
@@ -294,8 +258,7 @@ const saveProvider = async () => {
       baseUrl: form.baseUrl.trim(),
       model: form.model.trim(),
       // 空串 = 不改 Key，服务端会保留原来的
-      apiKey: form.apiKey,
-      temperature: form.temperature
+      apiKey: form.apiKey
     })
     if (res.code === 200) {
       applyConfig(res.data)
@@ -425,21 +388,6 @@ onMounted(load)
   }
 }
 
-.ai-security {
-  margin-bottom: 16px;
-
-  &__list {
-    margin: 0;
-    padding-left: 18px;
-    font-size: 12px;
-    line-height: 1.9;
-
-    strong {
-      color: #1f8a7d;
-    }
-  }
-}
-
 .ai-layout {
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -547,16 +495,6 @@ onMounted(load)
     }
   }
 
-  &__note {
-    margin: 0 0 16px;
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--sk-ink-3);
-    padding: 8px 12px;
-    background: #f7fdfc;
-    border-radius: var(--sk-r-sm);
-  }
-
   &__tip {
     font-size: 11px;
     line-height: 1.6;
@@ -572,17 +510,6 @@ onMounted(load)
 
   &__model {
     width: 100%;
-  }
-
-  &__slider {
-    flex: 1;
-    margin-right: 12px;
-  }
-
-  &__value {
-    font-size: 13px;
-    color: var(--sk-ink);
-    font-variant-numeric: tabular-nums;
   }
 
   &__result {

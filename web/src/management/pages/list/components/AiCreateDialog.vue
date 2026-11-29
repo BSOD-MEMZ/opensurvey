@@ -14,7 +14,7 @@
         <h3>还没有配置 AI 服务</h3>
         <p>
           填入你自己的 API Key 就能用 AI 出题。支持 DeepSeek、OpenAI、Claude、Kimi、GLM、
-          通义千问，也可以接本地 Ollama（数据完全不出内网）。
+          通义千问等。
         </p>
         <el-button type="primary" @click="goSettings">去配置</el-button>
       </div>
@@ -37,7 +37,7 @@
             </el-form-item>
 
             <div class="ai-create__row">
-              <el-form-item label="调查对象（可留空）" class="ai-create__row-item">
+              <el-form-item label="调查对象" class="ai-create__row-item">
                 <el-input v-model="audience" placeholder="例：大二学生 / 新生家长" maxlength="120" />
               </el-form-item>
               <el-form-item label="题目数量" class="ai-create__row-item ai-create__row-item--narrow">
@@ -52,10 +52,6 @@
             </div>
 
             <div class="ai-create__actions">
-              <span class="ai-create__hint">
-                生成的是<strong>草稿</strong>，你可以先看再决定要不要用它建问卷。
-                只发主题与调查对象，不发任何已有答卷。
-              </span>
               <el-button type="primary" :loading="loading" @click="generate">
                 {{ draft ? '重新生成' : '开始生成' }}
               </el-button>
@@ -115,13 +111,10 @@
           </div>
 
           <div class="ai-create__footer">
-            <p class="ai-create__footnote">
-              AI 出的题不一定可直接使用，建议在编辑器里再改一轮文案。创建后可随时增删改。
-            </p>
             <div class="ai-create__footer-actions">
               <el-button @click="emit('update:modelValue', false)">取消</el-button>
               <el-button type="primary" :loading="creating" @click="createFromDraft">
-                用它创建问卷
+                创建问卷
               </el-button>
             </div>
           </div>
@@ -323,16 +316,8 @@ const createFromDraft = async () => {
   &__actions {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-end;
     margin-top: 2px;
-  }
-
-  &__hint {
-    flex: 1;
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--sk-ink-3);
   }
 
   &__error {
@@ -385,23 +370,13 @@ const createFromDraft = async () => {
   &__footer {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-end;
     margin-top: 14px;
     padding-top: 12px;
     border-top: 1px dashed var(--sk-line);
   }
 
-  &__footnote {
-    flex: 1;
-    margin: 0;
-    font-size: 11px;
-    line-height: 1.7;
-    color: var(--sk-ink-3);
-  }
-
   &__footer-actions {
-    flex: none;
     display: flex;
     gap: 8px;
   }

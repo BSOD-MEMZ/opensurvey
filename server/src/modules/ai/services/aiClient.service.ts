@@ -11,7 +11,6 @@ export interface AICallOptions {
   model: string;
   system?: string;
   user: string;
-  temperature?: number;
   maxTokens?: number;
   /** 超时，默认 60 秒。模型生成比普通接口慢得多 */
   timeoutMs?: number;
@@ -166,7 +165,6 @@ export class AIClientService {
         model: options.model,
         // Anthropic 的 max_tokens 是必填项
         max_tokens: options.maxTokens ?? 4096,
-        temperature: options.temperature ?? 0.3,
         ...(options.system ? { system: options.system } : {}),
         messages: [{ role: 'user', content: options.user }],
       };
@@ -181,7 +179,6 @@ export class AIClientService {
       };
       body = {
         model: options.model,
-        temperature: options.temperature ?? 0.3,
         messages: [
           ...(options.system ? [{ role: 'system', content: options.system }] : []),
           { role: 'user', content: options.user },

@@ -55,8 +55,6 @@ export interface AIProviderPreset {
   keyUrl?: string;
   /** 模型建议列表 */
   models: AIModelPreset[];
-  /** 该服务商的额外说明 */
-  note?: string;
 }
 
 /**
@@ -88,13 +86,9 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     keyRequired: true,
     keyUrl: 'https://platform.deepseek.com/api_keys',
     models: [
-      { id: 'deepseek-flash', label: 'deepseek-flash', hint: 'V4.1 Flash，便宜快' },
-      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro', hint: 'V4 Pro，更强更贵' },
+      { id: 'deepseek-flash', label: 'deepseek-flash' },
+      { id: 'deepseek-v4-pro', label: 'deepseek-v4-pro' },
     ],
-    note:
-      '国内直连较快，价格低，做问卷体检与数据洞察性价比最高。' +
-      '注意思考模式默认开启（effort=high），且思考模式下 temperature 不生效；' +
-      '若觉得慢或结果不稳定，可在请求里关掉 thinking。',
   },
   {
     id: 'openai',
@@ -108,7 +102,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
       { id: 'gpt-5.4', label: 'gpt-5.4', hint: '旗舰' },
       { id: 'gpt-5.4-nano', label: 'gpt-5.4-nano', hint: '最便宜' },
     ],
-    note: '国内访问可能需要代理，baseUrl 可改成你自己的中转地址。',
   },
   {
     id: 'anthropic',
@@ -122,7 +115,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
       { id: 'claude-opus-5-5', label: 'claude-opus-5-5', hint: '最强，贵' },
       { id: 'claude-haiku-5-5', label: 'claude-haiku-5-5', hint: '最快最便宜' },
     ],
-    note: '报文格式与 OpenAI 不同（system 是顶层字段），本系统已自动适配。',
   },
   {
     id: 'moonshot',
@@ -135,7 +127,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
       { id: 'kimi-k3.1-pro', label: 'kimi-k3.1-pro', hint: '旗舰' },
       { id: 'kimi-k3', label: 'kimi-k3', hint: '上一代旗舰' },
     ],
-    note: '中文长文本表现好，适合超长问卷的体检。旧的 moonshot-v1 系列已全线下线。',
   },
   {
     id: 'zhipu',
@@ -149,7 +140,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
       { id: 'glm-5.3', label: 'glm-5.3', hint: '旗舰' },
       { id: 'glm-5.4', label: 'glm-5.4', hint: '最新旗舰' },
     ],
-    note: '注意 baseUrl 是 /api/paas/v4，不是 /v1。',
   },
   {
     id: 'qwen',
@@ -163,9 +153,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
       { id: 'qwen3.7-max', label: 'qwen3.7-max', hint: '旗舰' },
       { id: 'qwen3.7-flash', label: 'qwen3.7-flash', hint: '便宜快' },
     ],
-    note:
-      'Key 按地域绑定，跨地域调用会 401。新账号也可改用业务空间专属域名' +
-      '（https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1）。',
   },
   {
     id: 'ollama',
@@ -177,7 +164,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
       { id: 'qwen3.5:9b', label: 'qwen3.5:9b' },
       { id: 'gemma3:12b', label: 'gemma3:12b' },
     ],
-    note: '完全离线，数据不出内网 —— 校园场景最稳妥的选择。不需要 API Key。',
   },
   {
     id: 'custom',
@@ -186,7 +172,6 @@ export const AI_PROVIDER_PRESETS: AIProviderPreset[] = [
     baseUrl: '',
     keyRequired: true,
     models: [],
-    note: '任何 OpenAI 兼容的网关都行：填到 /v1 那一层，例如 https://your-gateway/v1。',
   },
 ];
 

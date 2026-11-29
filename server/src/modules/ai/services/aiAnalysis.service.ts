@@ -160,7 +160,6 @@ export class AIAnalysisService {
       userId,
       system: AI_SYSTEM_PROMPTS[AI_TASK.SURVEY_CLEAN],
       user,
-      temperature: 0.2,
       maxTokens: 4000,
     });
 
@@ -293,7 +292,6 @@ export class AIAnalysisService {
       userId,
       system: AI_SYSTEM_PROMPTS[AI_TASK.DATA_INSIGHT],
       user,
-      temperature: 0.4,
       maxTokens: 3000,
     });
 
@@ -400,7 +398,6 @@ export class AIAnalysisService {
       userId,
       system: AI_SYSTEM_PROMPTS[AI_TASK.TEXT_CODING],
       user,
-      temperature: 0.3,
       maxTokens: 4000,
     });
 
@@ -504,8 +501,6 @@ export class AIAnalysisService {
       userId,
       system: AI_SYSTEM_PROMPTS[AI_TASK.STYLE_CSS],
       user,
-      // 样式生成希望有点变化，但又不能太飘
-      temperature: 0.6,
       maxTokens: 2000,
     });
 
@@ -529,7 +524,6 @@ export class AIAnalysisService {
       userId,
       system: '你是一个测试助手。',
       user: '请只回复两个字：可用',
-      temperature: 0,
       maxTokens: 64,
     });
     return {
@@ -570,7 +564,6 @@ export class AIAnalysisService {
       userId,
       system: AI_SYSTEM_PROMPTS[AI_TASK.SURVEY_GENERATE],
       user,
-      temperature: 0.7,
       maxTokens: 4000,
     });
 

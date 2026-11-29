@@ -21,7 +21,6 @@ export interface PublicProviderConfig {
   /** 尾部 4 位掩码，如 ********abcd */
   apiKeyMask: string;
   hasApiKey: boolean;
-  temperature?: number;
   maxTokens?: number;
   updatedAt?: string;
 }
@@ -69,7 +68,6 @@ export class AIConfigService {
         ? `${'*'.repeat(8)}${item.apiKeyLast4}`
         : '',
       hasApiKey: Boolean(item.apiKeyEnc),
-      temperature: item.temperature,
       maxTokens: item.maxTokens,
       updatedAt: item.updatedAt,
     }));
@@ -99,7 +97,6 @@ export class AIConfigService {
     baseUrl,
     model,
     apiKey,
-    temperature,
     maxTokens,
   }: {
     userId: string;
@@ -108,7 +105,6 @@ export class AIConfigService {
     baseUrl: string;
     model: string;
     apiKey?: string;
-    temperature?: number;
     maxTokens?: number;
   }): Promise<PublicAIConfig> {
     let entity = await this.findByUser(userId);
@@ -148,8 +144,6 @@ export class AIConfigService {
       model: String(model || '').trim(),
       apiKeyEnc: encKey,
       apiKeyLast4: last4,
-      temperature:
-        typeof temperature === 'number' ? temperature : existing?.temperature,
       maxTokens:
         typeof maxTokens === 'number' ? maxTokens : existing?.maxTokens,
       updatedAt: new Date().toISOString(),
@@ -237,7 +231,6 @@ export class AIConfigService {
     baseUrl: string;
     model: string;
     apiKey: string;
-    temperature?: number;
     maxTokens?: number;
     allowFreeText: boolean;
   }> {
@@ -271,7 +264,6 @@ export class AIConfigService {
       baseUrl: record.baseUrl,
       model: record.model,
       apiKey,
-      temperature: record.temperature,
       maxTokens: record.maxTokens,
       allowFreeText: Boolean(entity.allowFreeText),
     };
@@ -282,13 +274,11 @@ export class AIConfigService {
     userId,
     system,
     user,
-    temperature,
     maxTokens,
   }: {
     userId: string;
     system?: string;
     user: string;
-    temperature?: number;
     maxTokens?: number;
   }): Promise<AICallResult> {
     const credential = await this.resolveCredential(userId);
@@ -299,7 +289,6 @@ export class AIConfigService {
       model: credential.model,
       system,
       user,
-      temperature: temperature ?? credential.temperature,
       maxTokens: maxTokens ?? credential.maxTokens,
     });
   }

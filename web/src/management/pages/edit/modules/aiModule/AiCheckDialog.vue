@@ -21,7 +21,7 @@
       <div v-if="!configured" class="ai-check__config">
         <i-lucide-settings class="ai-check__config-icon" />
         <h3>还没有配置 AI 服务</h3>
-        <p>填入你自己的 API Key 就能用问卷体检。支持 DeepSeek、OpenAI、Claude、Kimi、GLM、通义千问，也可以接本地 Ollama。</p>
+        <p>填入你自己的 API Key 就能用问卷体检。支持 DeepSeek、OpenAI、Claude、Kimi、GLM、通义千问等。</p>
         <el-button type="primary" @click="goSettings">去配置</el-button>
       </div>
 
@@ -83,9 +83,7 @@
             </div>
           </div>
 
-          <p class="ai-check__footnote">
-            AI 的建议仅供参考，是否采纳由你判断。体检不发送任何答卷数据，只发送题目结构。
-          </p>
+          <p class="ai-check__footnote">AI 的建议仅供参考。</p>
         </template>
       </template>
     </el-dialog>

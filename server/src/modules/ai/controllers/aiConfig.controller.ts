@@ -64,7 +64,6 @@ export class AIConfigController {
       model: Joi.string().required().max(120),
       // 允许空串：表示「保持原有 Key 不变」，前端拿不到明文，不可能回填
       apiKey: Joi.string().allow(null, '').max(500),
-      temperature: Joi.number().min(0).max(2).allow(null),
       maxTokens: Joi.number().min(16).max(32000).allow(null),
     }).validate(reqBody);
     if (error) {
@@ -88,7 +87,6 @@ export class AIConfigController {
       baseUrl: value.baseUrl,
       model: value.model,
       apiKey: value.apiKey || '',
-      temperature: value.temperature ?? undefined,
       maxTokens: value.maxTokens ?? undefined,
     });
     return { code: 200, data };

@@ -31,14 +31,13 @@
       <div v-if="!configured" class="ai-css__config">
         <i-lucide-settings class="ai-css__config-icon" />
         <h3>还没有配置 AI 服务</h3>
-        <p>填入你自己的 API Key 就能用 AI 写样式。支持 DeepSeek、OpenAI、Claude、通义千问，也能接本地 Ollama。</p>
+        <p>填入你自己的 API Key 就能用 AI 写样式。支持 DeepSeek、OpenAI、Claude、通义千问等。</p>
         <el-button type="primary" @click="goSettings">去配置</el-button>
       </div>
 
       <template v-else>
         <p class="ai-css__intro">
           用一句话说想要的风格，AI 会写一段只作用于<strong>答题页</strong>的 CSS。
-          生成结果会先填进下面的输入框，你确认没问题再保存。
         </p>
 
         <div class="ai-css__presets">
