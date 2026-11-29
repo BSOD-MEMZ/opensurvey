@@ -15,6 +15,10 @@ export type IProfile = {
   username: string
   nickname: string
   avatar: string
+  /** 角色；老后端/老数据可能没有这个字段，按普通用户处理 */
+  role?: 'admin' | 'user'
+  isAdmin?: boolean
+  disabled?: boolean
 }
 
 /** 没上传头像时的兜底图，与 TopNav 原来写死的路径保持一致 */
@@ -39,6 +43,14 @@ export const useUserStore = defineStore('user', () => {
     () => profile.value?.nickname || profile.value?.username || userInfo.value?.username || ''
   )
   const avatarUrl = computed(() => profile.value?.avatar || DEFAULT_AVATAR)
+  /**
+   * 是否管理员。
+   * 只用于「显示不显示入口」；真正的权限校验在服务端 AdminGuard。
+   * 两个字段都认，是为了兼容只回了 role 的旧接口。
+   */
+  const isAdmin = computed(
+    () => profile.value?.isAdmin === true || profile.value?.role === 'admin'
+  )
 
   /**
    * 拉一次个人资料。
@@ -109,6 +121,7 @@ export const useUserStore = defineStore('user', () => {
     profile,
     displayName,
     avatarUrl,
+    isAdmin,
     init,
     login,
     logout,

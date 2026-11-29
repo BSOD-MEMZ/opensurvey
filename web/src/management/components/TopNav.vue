@@ -48,6 +48,7 @@ import { useUserStore } from '@/management/stores/user'
 // 图标统一走 Lucide（unplugin-icons 自动导入，无需注册组件）
 import IconClipboardList from '~icons/lucide/clipboard-list'
 import IconDownload from '~icons/lucide/download'
+import IconShield from '~icons/lucide/shield-check'
 
 const router = useRouter()
 const route = useRoute()
@@ -56,14 +57,27 @@ const userStore = useUserStore()
 const displayName = computed(() => userStore.displayName)
 const avatarUrl = computed(() => userStore.avatarUrl)
 
-const menus = [
-  { name: 'survey', text: '问卷列表', icon: IconClipboardList },
-  { name: 'download', text: '下载中心', icon: IconDownload }
-]
+const menus = computed(() => {
+  const base = [
+    { name: 'survey', text: '问卷列表', icon: IconClipboardList },
+    { name: 'download', text: '下载中心', icon: IconDownload }
+  ]
+  // 管理面板只对管理员显示；普通用户看不到入口，服务端也不放行
+  if (userStore.isAdmin) {
+    base.push({ name: 'admin', text: '管理面板', icon: IconShield })
+  }
+  return base
+})
 
 // 之前写的是 default-active-index（Element Plus 里没有这个属性），等于没生效，
 // 结果是菜单永远不高亮当前页。现在改成本地计算，与路由名一致。
-const activeMenu = computed(() => (String(route.name || '') === 'download' ? 'download' : 'survey'))
+const activeMenu = computed(() => {
+  const name = String(route.name || '')
+  if (name === 'download' || name === 'admin') {
+    return name
+  }
+  return 'survey'
+})
 
 const onSelect = (name: string) => {
   if (name === activeMenu.value) return

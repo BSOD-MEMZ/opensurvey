@@ -9,6 +9,7 @@ import 'element-plus/theme-chalk/src/message-box.scss'
 import 'element-plus/theme-chalk/src/button.scss'
 import 'element-plus/theme-chalk/src/overlay.scss'
 import { useUserStore } from '@/management/stores/user'
+import { ElMessage } from 'element-plus'
 
 const routes: RouteRecordRaw[] = [
   {
@@ -226,6 +227,17 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../pages/ai/AiSettingsPage.vue')
   },
   {
+    // 管理员面板：用户 / 问卷 / 全站操作日志
+    path: '/admin',
+    name: 'admin',
+    meta: {
+      needLogin: true,
+      needAdmin: true,
+      title: '管理面板'
+    },
+    component: () => import('../pages/admin/AdminPage.vue')
+  },
+  {
     path: '/login',
     name: 'login',
     component: () => import('../pages/login/LoginPage.vue'),
@@ -257,6 +269,19 @@ router.beforeEach(async (to, from, next) => {
       query: { redirect: encodeURIComponent(to.path) }
     })
     return
+  }
+
+  // 管理员页：profile 里带角色，但刷新后 profile 是空的，要先补拉一次。
+  // 没有权限就当普通用户处理 —— 服务端 AdminGuard 才是真正的边界。
+  if (to.meta.needAdmin) {
+    if (!userStore.profile) {
+      await userStore.loadProfile()
+    }
+    if (!userStore.isAdmin) {
+      ElMessage.error('需要管理员权限')
+      next({ name: 'survey' })
+      return
+    }
   }
   next()
 })
