@@ -177,3 +177,4 @@ web/src/materials/questions/common/config/basicConfig.js  默认属性
 - ❌ 不要用 `npm run build`（带 `vue-tsc`）作为"改完了"的判据，它会因为上游遗留类型告警而红；用 `build-only` + 冒烟测试。
 - ❌ 不要按静态引用删 `materials/` 下的文件（见 §5）。
 - ❌ 不要把 `console.log` 留在 `server/src` 里，用 `Logger`（`src/logger/`）。
+- ❌ 不要在界面里写解释性废话：功能怎么实现、为什么这么设计、安全机制说明、重复按钮含义的提示语，都算废话。信息条要删就整块删（标题 + 正文一起），不要只删标题留半句。新增文案先问一句「用户不看这句会不会用错」，不会就别写。
