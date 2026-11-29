@@ -3,13 +3,13 @@
 		"key": "default",
 		"name": "全部",
 		"list": [{
-			"src": "/imgs/skin/sekai-1.webp",
+			"src": "/imgs/skin/sekai-area-01.webp",
 			"title": "1"
 		}, {
-			"src": "/imgs/skin/sekai-2.webp",
+			"src": "/imgs/skin/sekai-area-02.webp",
 			"title": "2"
 		}, {
-			"src": "/imgs/skin/sekai-3.webp",
+			"src": "/imgs/skin/sekai-area-03.webp",
 			"title": "3"
 		}, {
 			"src": "/imgs/skin/17e06b7604a007e1d3e1453b9ddadc3c.webp",
@@ -20,14 +20,65 @@
 		"key": "sekai",
 		"name": "pjsk",
 		"list": [{
-			"src": "/imgs/skin/sekai-1.webp",
-			"title": "初音未来"
+			"src": "/imgs/skin/sekai-area-01.webp",
+			"title": "1"
 		}, {
-			"src": "/imgs/skin/sekai-2.webp",
-			"title": "桃井爱莉"
+			"src": "/imgs/skin/sekai-area-02.webp",
+			"title": "2"
 		}, {
-			"src": "/imgs/skin/sekai-3.webp",
-			"title": "宵崎奏"
+			"src": "/imgs/skin/sekai-area-03.webp",
+			"title": "3"
+		}, {
+			"src": "/imgs/skin/sekai-area-04.webp",
+			"title": "4"
+		}, {
+			"src": "/imgs/skin/sekai-area-05.webp",
+			"title": "5"
+		}, {
+			"src": "/imgs/skin/sekai-area-07.webp",
+			"title": "6"
+		}, {
+			"src": "/imgs/skin/sekai-area-08.webp",
+			"title": "7"
+		}, {
+			"src": "/imgs/skin/sekai-area-09.webp",
+			"title": "8"
+		}, {
+			"src": "/imgs/skin/sekai-area-10.webp",
+			"title": "9"
+		}, {
+			"src": "/imgs/skin/sekai-area-11.webp",
+			"title": "10"
+		}, {
+			"src": "/imgs/skin/sekai-area-12.webp",
+			"title": "11"
+		}, {
+			"src": "/imgs/skin/sekai-area-13.webp",
+			"title": "12"
+		}, {
+			"src": "/imgs/skin/sekai-area-17.webp",
+			"title": "13"
+		}, {
+			"src": "/imgs/skin/sekai-area-18.webp",
+			"title": "14"
+		}, {
+			"src": "/imgs/skin/sekai-area-19.webp",
+			"title": "15"
+		}, {
+			"src": "/imgs/skin/sekai-area-20.webp",
+			"title": "16"
+		}, {
+			"src": "/imgs/skin/sekai-area-21.webp",
+			"title": "17"
+		}, {
+			"src": "/imgs/skin/sekai-area-25.webp",
+			"title": "18"
+		}, {
+			"src": "/imgs/skin/sekai-area-26.webp",
+			"title": "19"
+		}, {
+			"src": "/imgs/skin/sekai-area-27.webp",
+			"title": "20"
 		}]
 	},
 	"scenery": {
