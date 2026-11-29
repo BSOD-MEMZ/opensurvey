@@ -31,7 +31,7 @@ const OUT_FILE = path.join(
   '26-用户可见字符串与AI提示词清单.csv',
 );
 
-const WEB_EXTS = new Set(['.vue', '.js', '.ts', '.jsx', '.tsx']);
+const WEB_EXTS = new Set(['.vue', '.js', '.ts', '.jsx', '.tsx', '.html']);
 const SERVER_EXTS = new Set(['.ts']);
 const SKIP_DIRS = new Set([
   'node_modules',
@@ -1265,7 +1265,10 @@ function main() {
 
     let occurrences;
     if (rel.endsWith('.vue')) occurrences = scanVueFile(src);
-    else if (rel.endsWith('.jsx') || rel.endsWith('.tsx')) occurrences = scanJsxFile(src);
+    else if (rel.endsWith('.html')) {
+      // MPA 入口的 <title> 也是用户可见文案（浏览器标签页），别漏掉
+      occurrences = scanVueTemplate(src);
+    } else if (rel.endsWith('.jsx') || rel.endsWith('.tsx')) occurrences = scanJsxFile(src);
     else occurrences = scanScript(src).occurrences.map((occ) => ({
       ...occ,
       origin: 'script',
