@@ -25,10 +25,7 @@
 
       <!-- 头像 + 昵称整体是用户中心入口：昵称/头像/改密码/AI 配置都在那一页 -->
       <button type="button" class="user-entry" title="用户中心" @click="toUserCenter">
-        <span class="login-info__name">
-          <i-lucide-user class="sk-navtab__icon" />
-          {{ displayName }}
-        </span>
+        <span class="login-info__name">{{ displayName }}</span>
         <img class="login-info-img" :src="avatarUrl" alt="" />
       </button>
 
@@ -160,9 +157,7 @@ const handleLogout = async () => {
   }
 
   &__name {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: block;
     max-width: 160px;
     overflow: hidden;
     text-overflow: ellipsis;
