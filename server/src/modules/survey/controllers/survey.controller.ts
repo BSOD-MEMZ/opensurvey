@@ -184,6 +184,12 @@ export class SurveyController {
       surveyId,
       schema: configData,
     });
+    await this.responseSchemaService.syncPublishedSkin({
+      pageId: surveyId,
+      bannerConfig: configData.bannerConf?.bannerConfig,
+      skinConf: configData.skinConf,
+      bottomConf: configData.bottomConf,
+    });
     await this.surveyHistoryService.addHistory({
       surveyId,
       schema: configData,

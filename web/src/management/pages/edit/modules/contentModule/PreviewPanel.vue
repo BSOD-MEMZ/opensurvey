@@ -65,6 +65,10 @@ import { useRoute } from 'vue-router'
 import IconRepeat from '~icons/lucide/repeat-2'
 const route = useRoute()
 
+const props = defineProps({
+  beforePreview: Function
+})
+
 const dialogTableVisible = ref(false)
 const previewTab = ref(1)
 const surveyId = route.params.id
@@ -79,7 +83,9 @@ const changeSdkType = () => {
   sdkType.value = (sdkType.value + 1) % 3
 }
 
-const onPreview = () => {
+const onPreview = async () => {
+  // 预览走服务端草稿，先把还在自动保存防抖里的改动落库
+  await props.beforePreview?.()
   dialogTableVisible.value = true
   loading.value = true
   nextTick(() => {

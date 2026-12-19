@@ -41,6 +41,10 @@ const props = defineProps<Props>()
 const isSaving = ref<boolean>(false)
 const isShowAutoSave = ref<boolean>(false)
 const autoSaveStatus = ref<'succeed' | 'saving' | 'failed'>('succeed')
+// schema 每变一次记一版；保存成功只结算它开始保存时那一版。
+// 这样保存期间又改了内容也不会被当成"已保存"。
+const schemaVersion = ref(0)
+const savedVersion = ref(0)
 const saveText = computed(
   () =>
     ({
@@ -173,6 +177,7 @@ const doSave = async (full = false) => {
   }
 
   isSaving.value = true
+  const version = schemaVersion.value
 
   try {
     const res: any = await onSave()
@@ -180,6 +185,7 @@ const doSave = async (full = false) => {
       return
     }
     if (res.code === 200) {
+      savedVersion.value = Math.max(savedVersion.value, version)
       return res
     } else if (res.code === 3006) {
       ElMessageBox.alert(res.errmsg, '提示', {
@@ -200,13 +206,42 @@ const doSave = async (full = false) => {
   }
 }
 
-// 供父级在「返回列表」前强制存一次，避免自动保存的 2s 防抖窗口里丢改动
+const waitForIdle = () => {
+  if (!isSaving.value) return Promise.resolve()
+  return new Promise<void>((resolve) => {
+    const stop = watch(isSaving, (value) => {
+      if (!value) {
+        stop()
+        resolve()
+      }
+    })
+  })
+}
+
+// 把还没落库的改动立即存掉（预览前/离开前）；没有新改动时不重复写库
 const flush = async () => {
-  await doSave()
+  await waitForIdle()
+  while (savedVersion.value < schemaVersion.value) {
+    if (isSaving.value) {
+      await waitForIdle()
+      continue
+    }
+    const before = savedVersion.value
+    await doSave()
+    if (savedVersion.value === before && !isSaving.value) {
+      break
+    }
+  }
+  // 已经手动存过，取消还在排队的自动保存，避免预览/离开后马上又写一次
+  if (timerHandle.value) {
+    clearTimeout(timerHandle.value)
+    timerHandle.value = null
+  }
 }
 defineExpose({ flush })
 
 watch(schemaUpdateTime, () => {
+  schemaVersion.value += 1
   triggerAutoSave()
 })
 </script>

@@ -99,6 +99,9 @@ export const useEditStore = defineStore('edit', () => {
     Object.keys(presets).forEach((key) => {
       _set(schema, key, presets[key])
     })
+    // 主题预设直接写 schema，不经过 changeSchema，必须手动标记改动；
+    // 否则自动保存不触发，预览和发布拿到的仍是旧配置。
+    updateTime()
   }
 
   // 分页相关

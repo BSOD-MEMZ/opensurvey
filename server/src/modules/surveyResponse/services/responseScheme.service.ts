@@ -3,6 +3,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { MongoRepository } from 'typeorm';
 import { ResponseSchema } from 'src/models/responseSchema.entity';
 import { RECORD_STATUS, RECORD_SUB_STATUS } from 'src/enums';
+import {
+  BannerConfig,
+  BottomConf,
+  SkinConf,
+} from 'src/interfaces/survey';
 
 @Injectable()
 export class ResponseSchemaService {
@@ -47,6 +52,47 @@ export class ResponseSchemaService {
       });
       return this.responseSchemaRepository.save(newClientSurvey);
     }
+  }
+
+  /**
+   * 皮肤设置改的是外观，不应等下一次发布才生效：
+   * 已发布快照里只同步头图 / 皮肤 / logo，题目、逻辑、作答限制仍走发布。
+   */
+  async syncPublishedSkin({
+    pageId,
+    bannerConfig,
+    skinConf,
+    bottomConf,
+  }: {
+    pageId: string;
+    bannerConfig?: BannerConfig;
+    skinConf?: SkinConf;
+    bottomConf?: BottomConf;
+  }) {
+    const clientSurvey = await this.responseSchemaRepository.findOne({
+      where: { pageId },
+    });
+    if (!clientSurvey?.code) {
+      return;
+    }
+
+    if (bannerConfig) {
+      clientSurvey.code.bannerConf = {
+        titleConfig: clientSurvey.code.bannerConf?.titleConfig || {
+          mainTitle: '',
+          subTitle: '',
+        },
+        bannerConfig,
+      };
+    }
+    if (skinConf) {
+      clientSurvey.code.skinConf = skinConf;
+    }
+    if (bottomConf) {
+      clientSurvey.code.bottomConf = bottomConf;
+    }
+
+    return this.responseSchemaRepository.save(clientSurvey);
   }
 
   async getResponseSchemaByPath(surveyPath: string) {

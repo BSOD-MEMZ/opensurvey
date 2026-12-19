@@ -82,6 +82,60 @@ describe('ResponseSchemaService', () => {
     });
   });
 
+  describe('syncPublishedSkin', () => {
+    it('only updates presentation fields, keeping published content', async () => {
+      const published = cloneDeep(mockResponseSchema);
+      published.code = {
+        bannerConf: {
+          titleConfig: { mainTitle: 'published title', subTitle: 'sub' },
+          bannerConfig: { bgImage: '/old.webp', videoLink: '', postImg: '' },
+        },
+        skinConf: {
+          backgroundConf: { color: '#fff', type: 'color', image: '' },
+          themeConf: { color: '#77eedd' },
+          contentConf: { opacity: 100 },
+          skinColor: '#444466',
+          inputBgColor: '#ffffff',
+        },
+        bottomConf: { logoImage: '/old-logo.webp', logoImageWidth: '60%' },
+        dataConf: { dataList: [{ field: 'q1', title: 'published question' }] },
+      } as any;
+      jest
+        .spyOn(responseSchemaRepository, 'findOne')
+        .mockResolvedValueOnce(published);
+      const saveSpy = jest
+        .spyOn(responseSchemaRepository, 'save')
+        .mockResolvedValueOnce(undefined);
+
+      await service.syncPublishedSkin({
+        pageId: published.pageId,
+        bannerConfig: { bgImage: '/new.webp', videoLink: '', postImg: '' },
+        skinConf: {
+          backgroundConf: { color: '#000', type: 'color', image: '' },
+          themeConf: { color: '#00ff00' },
+          contentConf: { opacity: 50 },
+          skinColor: '#444466',
+          inputBgColor: '#ffffff',
+        },
+        bottomConf: { logoImage: '/new-logo.webp', logoImageWidth: '80%' },
+      });
+
+      expect(responseSchemaRepository.findOne).toHaveBeenCalledWith({
+        where: { pageId: published.pageId },
+      });
+      const saved = saveSpy.mock.calls[0][0];
+      expect(saved.code.bannerConf.titleConfig.mainTitle).toBe(
+        'published title',
+      );
+      expect(saved.code.bannerConf.bannerConfig.bgImage).toBe('/new.webp');
+      expect(saved.code.skinConf.themeConf.color).toBe('#00ff00');
+      expect(saved.code.bottomConf.logoImage).toBe('/new-logo.webp');
+      expect(saved.code.dataConf.dataList[0].title).toBe(
+        'published question',
+      );
+    });
+  });
+
   describe('getResponseSchemaByPath', () => {
     it('should return response schema by survey path', async () => {
       jest

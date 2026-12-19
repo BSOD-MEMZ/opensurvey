@@ -10,7 +10,7 @@
           :data-list="questionDataList"
           :title="String(schema.bannerConf?.titleConfig?.mainTitle || '')"
         />
-        <PreviewPanel />
+        <PreviewPanel :before-preview="flushSave" />
         <HistoryPanel />
         <SavePanel
           ref="saveRef"
@@ -57,10 +57,13 @@ const { showLogicEngine, jumpLogicEngine, questionDataList } = storeToRefs(editS
 const router = useRouter()
 const route = useRoute()
 
-// 点「返回问卷列表」前先把最近的改动落盘，避免自动保存防抖窗口里丢数据
 const saveRef = ref<any>(null)
-const beforeLeave = async () => {
+const flushSave = async () => {
   await saveRef.value?.flush?.()
+}
+// 点「返回问卷列表」前先把最近的改动落盘，避免自动保存防抖窗口里丢数据
+const beforeLeave = async () => {
+  await flushSave()
 }
 
 watch(
