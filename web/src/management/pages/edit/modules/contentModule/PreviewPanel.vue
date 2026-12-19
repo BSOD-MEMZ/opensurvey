@@ -4,58 +4,60 @@
       <i-lucide-eye class="view-icon" :size="20" />
       <span class="btn-txt">预览</span>
     </div>
-    <div v-if="dialogTableVisible" @click="onClose" class="preview-config-wrapper">
-      <div class="preview-content">
-        <div class="preview-tab" @click.stop="() => {}">
-          <div
-            :class="`preview-tab-item ${previewTab == 1 ? 'active' : ''}`"
-            @click="previewTab = 1"
-          >
-            <i-lucide-smartphone />
-          </div>
-          <div
-            :class="`preview-tab-item ${previewTab == 2 ? 'active' : ''}`"
-            @click="previewTab = 2"
-          >
-            <i-lucide-monitor />
-          </div>
-          <div
-            :class="`preview-tab-item ${previewTab == 3 ? 'active' : ''}`"
-            @click="previewTab = 3"
-          >
-            <LucideIcon name="code-xml" />
-          </div>
-        </div>
-        <div
-          :class="`preview-panel ${previewTab == 1 ? 'phone' : previewTab == 2 ? 'pc' : 'sdk'}`"
-          @click.stop="() => {}"
-        >
-          <div class="wrapper" v-if="previewTab !== 3 ">
-            <div class="tips-wrapper">
-              <i-lucide-triangle-exclamation-point /> <span>用户预览模式，数据不保存！</span>
+    <Teleport to="body">
+      <div v-if="dialogTableVisible" @click="onClose" class="preview-config-wrapper">
+        <div class="preview-content">
+          <div class="preview-tab" @click.stop="() => {}">
+            <div
+              :class="`preview-tab-item ${previewTab == 1 ? 'active' : ''}`"
+              @click="previewTab = 1"
+            >
+              <i-lucide-smartphone />
             </div>
-            <div class="iframe-wrapper" v-loading="loading" element-loading-text="加载中...">
-              <iframe
-                v-loading="loading"
-                id="iframe-preview"
-                :src="`/management/preview/${surveyId}`"
-                frameborder="0"
-                width="100%"
-                height="100%"
-              ></iframe>
+            <div
+              :class="`preview-tab-item ${previewTab == 2 ? 'active' : ''}`"
+              @click="previewTab = 2"
+            >
+              <i-lucide-monitor />
             </div>
-            
+            <div
+              :class="`preview-tab-item ${previewTab == 3 ? 'active' : ''}`"
+              @click="previewTab = 3"
+            >
+              <LucideIcon name="code-xml" />
+            </div>
           </div>
-          <div class="sdk-preview" v-else>
-            <div >
-              <el-image :src="sdkImages[sdkType]" fit="contain"/>
+          <div
+            :class="`preview-stage ${previewTab == 1 ? 'phone' : previewTab == 2 ? 'pc' : 'sdk'}`"
+            @click.stop="() => {}"
+          >
+            <div class="wrapper" v-if="previewTab !== 3 ">
+              <div class="tips-wrapper">
+                <i-lucide-triangle-exclamation-point /> <span>用户预览模式，数据不保存！</span>
+              </div>
+              <div class="iframe-wrapper" v-loading="loading" element-loading-text="加载中...">
+                <iframe
+                  v-loading="loading"
+                  id="iframe-preview"
+                  :src="`/management/preview/${surveyId}`"
+                  frameborder="0"
+                  width="100%"
+                  height="100%"
+                ></iframe>
+              </div>
+              
             </div>
-            
-            <el-button class="sdk-preview-btn" type="primary" @click="changeSdkType" :icon="IconRepeat">切换预览模式</el-button>
+            <div class="sdk-preview" v-else>
+              <div >
+                <el-image :src="sdkImages[sdkType]" fit="contain"/>
+              </div>
+              
+              <el-button class="sdk-preview-btn" type="primary" @click="changeSdkType" :icon="IconRepeat">切换预览模式</el-button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
+    </Teleport>
   </div>
 </template>
 <script setup>
@@ -105,168 +107,181 @@ const onClose = () => {
 <style lang="scss" scoped>
 @import url('@/management/styles/edit-btn.scss');
 
-.preview-panel {
-  .preview-config-wrapper {
-    width: 100%;
-    height: 100%;
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 99999;
-    background-color: rgba(0, 0, 0, 0.3);
-    overflow-x: auto;
+/* 预览弹层会被 Teleport 到 body（顶栏的 backdrop-filter 会把 fixed 子孙困在栏内），
+   所以这些样式不能挂在 .preview-panel 根节点下面，直接作为顶层选择器。 */
+.preview-config-wrapper {
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 99999;
+  background-color: rgba(0, 0, 0, 0.3);
+  overflow-x: auto;
+}
+
+.preview-content {
+  width: 100%;
+  height: 100%;
+  min-width: 1000px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.preview-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .border-right-none {
+    border-right: none;
   }
-  .preview-content {
-    width: 100%;
-    height: 100%;
-    min-width: 1000px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
+
+  .active {
+    border-color: var(--sk-teal-deep, #2fa596);
+    color: var(--sk-teal-deep, #2fa596);
   }
 
-  .preview-tab {
+  .border-left-none {
+    border-left: none;
+  }
+
+  &-item {
+    width: 80px;
+    height: 30px;
     display: flex;
     align-items: center;
     justify-content: center;
-
-    .border-right-none {
-      border-right: none;
-    }
-
-    .active {
+    background: #ffffff;
+    border: 1px solid rgba(227, 228, 232, 1);
+    cursor: pointer;
+    &:hover {
       border-color: var(--sk-teal-deep, #2fa596);
       color: var(--sk-teal-deep, #2fa596);
     }
-
-    .border-left-none {
-      border-left: none;
-    }
-
-    &-item {
-      width: 80px;
-      height: 30px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #ffffff;
-      border: 1px solid rgba(227, 228, 232, 1);
-      cursor: pointer;
-      &:hover {
-        border-color: var(--sk-teal-deep, #2fa596);
-        color: var(--sk-teal-deep, #2fa596);
-      }
-    }
   }
-  .preview-panel {
-    margin-top: 16px;
-    &.pc {
-      display: flex;
-      justify-content: center;
-      box-shadow: 0px 2px 10px -2px rgba(82, 82, 102, 0.2);
-      height: 726px;
-      background: var(--primary-background);
-      .wrapper {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
+}
 
-        .tips-wrapper {
-          justify-content: center;
-        }
+.preview-stage {
+  margin-top: 16px;
 
-        .iframe-wrapper {
-          width: 636px;
-          flex: 1;
-          margin-top: 20px;
-          border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
-          overflow: hidden;
-        }
-      }
-    }
-    &.phone {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      .wrapper {
-        background: url('/imgs/preview-phone.png') no-repeat;
-        width: 328px;
-        height: 678px;
-        background-size: 100% 100%;
-        padding: 0 14px;
-        padding-top: 58px;
-        padding-bottom: 14px;
-        display: flex;
-        flex-direction: column;
-        .iframe-wrapper {
-          height: 100%;
-        }
-      }
-      iframe {
-        border-radius: 0 0 var(--sk-r-lg) var(--sk-r-lg);
-      }
-    }
-    &.sdk { 
-      display: flex;
-      justify-content: center;
-      box-shadow: 0px 2px 10px -2px rgba(82, 82, 102, 0.2);
-      height: 726px;
-      background: #F6F7F9;
-      .wrapper {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-
-        .tips-wrapper {
-          justify-content: center;
-        }
-
-        .iframe-wrapper {
-          width: 636px;
-          flex: 1;
-          margin-top: 20px;
-          border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
-          overflow: hidden;
-        }
-      }
-    }
-  }
-  .tips-wrapper {
+  &.pc {
     display: flex;
-    width: 100%;
-    align-items: center;
-    background: $primary-bg-color;
-    color: var(--sk-teal-deep, #2fa596);
-    font-size: 12px;
-    padding: 2px 0;
-    padding-left: 9px;
-
-    span {
-      margin-left: 5px;
-    }
-  }
-  .sdk-preview{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
-    .el-image{
+    box-shadow: 0px 2px 10px -2px rgba(82, 82, 102, 0.2);
+    height: 726px;
+    background: var(--primary-background);
+
+    .wrapper {
       width: 100%;
       height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      .tips-wrapper {
+        justify-content: center;
+      }
+
+      .iframe-wrapper {
+        width: 636px;
+        flex: 1;
+        margin-top: 20px;
+        border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
+        overflow: hidden;
+      }
     }
-    .el-button{
-      position: absolute;
-      right: 6px;
-      bottom: 24px;
+  }
+
+  &.phone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .wrapper {
+      background: url('/imgs/preview-phone.png') no-repeat;
+      width: 328px;
+      height: 678px;
+      background-size: 100% 100%;
+      padding: 0 14px;
+      padding-top: 58px;
+      padding-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+
+      .iframe-wrapper {
+        height: 100%;
+      }
     }
+
+    iframe {
+      border-radius: 0 0 var(--sk-r-lg) var(--sk-r-lg);
+    }
+  }
+
+  &.sdk {
+    display: flex;
+    justify-content: center;
+    box-shadow: 0px 2px 10px -2px rgba(82, 82, 102, 0.2);
+    height: 726px;
+    background: #f6f7f9;
+
+    .wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+
+      .tips-wrapper {
+        justify-content: center;
+      }
+
+      .iframe-wrapper {
+        width: 636px;
+        flex: 1;
+        margin-top: 20px;
+        border-radius: var(--sk-r-sm) var(--sk-r-sm) 0 0;
+        overflow: hidden;
+      }
+    }
+  }
+}
+
+.tips-wrapper {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  background: $primary-bg-color;
+  color: var(--sk-teal-deep, #2fa596);
+  font-size: 12px;
+  padding: 2px 0;
+  padding-left: 9px;
+
+  span {
+    margin-left: 5px;
+  }
+}
+
+.sdk-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  .el-image {
+    width: 100%;
+    height: 100%;
+  }
+
+  .el-button {
+    position: absolute;
+    right: 6px;
+    bottom: 24px;
   }
 }
 </style>
