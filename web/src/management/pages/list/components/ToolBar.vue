@@ -27,7 +27,6 @@ import { computed } from 'vue'
 import { slice } from 'lodash-es'
 import ToolModule from './ToolModule.vue'
 import MoreTool from './MoreTool.vue'
-import { color } from 'echarts'
 
 const props = defineProps({
   data: Object,

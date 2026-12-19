@@ -5,7 +5,6 @@
 </template>
 
 <script>
-import { color } from 'echarts';
 
 export default {
   name: 'ToolModule',

@@ -227,26 +227,10 @@ export default defineConfig({
       output: {
         assetFileNames: '[ext]/[name]-[hash].[ext]',
         chunkFileNames: 'js/[name]-[hash].js',
-        entryFileNames: 'js/[name]-[hash].js',
-        manualChunks(id) {
-          // 建议根据项目生产实际情况进行优化，部分可走cdn或进行小资源包合并
-          if (id.includes('element-plus')) {
-            return 'element-plus'
-          }
-          if (id.includes('wangeditor')) {
-            return 'wangeditor'
-          }
-          if (id.includes('node-forg')) {
-            return 'node-forg'
-          }
-          if (id.includes('echarts')) {
-            return 'echarts'
-          }
-
-          if (id.includes('node_modules')) {
-            return 'packages'
-          }
-        }
+        entryFileNames: 'js/[name]-[hash].js'
+        // 不要按 node_modules 整包手动分 chunk：之前把依赖全塞进 packages / element-plus，
+        // 入口只要用到其中一个模块，就会把懒加载页面用的整包一起拉成首屏。
+        // 交给 Rollup 按路由动态导入拆，实测登录页从约 2.7 MB 降到约 0.57 MB。
       }
     }
   }

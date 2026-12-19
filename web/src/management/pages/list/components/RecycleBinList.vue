@@ -123,7 +123,6 @@ import {
   subStatus,
   recycleBinFieldConfig
 } from '@/management/config/listConfig'
-import { color } from 'echarts'
 
 const surveyListStore = useSurveyListStore()
 const workSpaceStore = useWorkSpaceStore()

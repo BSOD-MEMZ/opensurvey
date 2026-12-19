@@ -108,7 +108,7 @@
     </el-dialog>
 
     <!-- AI 创建问卷：首页右上角有个显式按钮，这里也留一个入口 -->
-    <AiCreateDialog v-model="showAiCreate" />
+    <AiCreateDialog v-if="showAiCreate" v-model="showAiCreate" />
     <div class="fiexed-text-import-wrapper" v-if="showTextImport">
       <div class="text-import-header">
         <SekaiBackButton size="sm" plain title="返回列表" @click="showTextImport = false" />
