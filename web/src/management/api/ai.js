@@ -7,6 +7,10 @@ import axios from './base'
  * 之后只会拿到尾部 4 位掩码。所以这里没有任何「读回 Key」的方法。
  */
 
+// 模型首 token 可能被中转站拖到几十秒，后端还会在瞬态失败时自动重试。
+// 浏览器超时要覆盖后端最多两次 120 秒的尝试，不能被默认的 10 秒切断。
+const AI_REQUEST_CONFIG = { timeout: 300000, retry: 1 }
+
 /* ---------- 配置 ---------- */
 
 // 内置服务商预设（协议 / 地址 / 模型建议）
@@ -34,24 +38,24 @@ export const updateAiSettings = (data) => {
 
 // 连通性测试（失败也是 200，看 data.ok）
 export const pingAi = () => {
-  return axios.post('/ai/config/ping', {})
+  return axios.post('/ai/config/ping', {}, AI_REQUEST_CONFIG)
 }
 
 /* ---------- 能力 ---------- */
 
 // 问卷体检 / 清洗
 export const aiCleanSurvey = (data) => {
-  return axios.post('/ai/survey/clean', { ...data })
+  return axios.post('/ai/survey/clean', { ...data }, AI_REQUEST_CONFIG)
 }
 
 // 数据洞察（可带上交叉分析结果）
 export const aiDataInsight = (data) => {
-  return axios.post('/ai/data/insight', { ...data })
+  return axios.post('/ai/data/insight', { ...data }, AI_REQUEST_CONFIG)
 }
 
 // 开放题主题编码
 export const aiTextCoding = (data) => {
-  return axios.post('/ai/text/coding', { ...data })
+  return axios.post('/ai/text/coding', { ...data }, AI_REQUEST_CONFIG)
 }
 
 // 可作为编码对象的填空题列表
@@ -61,10 +65,10 @@ export const getAiTextFields = (data) => {
 
 // 按主题生成问卷草稿
 export const aiGenerateSurvey = (data) => {
-  return axios.post('/ai/survey/generate', { ...data })
+  return axios.post('/ai/survey/generate', { ...data }, AI_REQUEST_CONFIG)
 }
 
 // 生成问卷皮肤 CSS（返回已过滤的 CSS 源码）
 export const aiGenerateStyleCss = (data) => {
-  return axios.post('/ai/style/css', { ...data })
+  return axios.post('/ai/style/css', { ...data }, AI_REQUEST_CONFIG)
 }

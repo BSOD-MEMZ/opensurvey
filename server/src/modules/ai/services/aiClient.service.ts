@@ -4,6 +4,10 @@ import fetch from 'node-fetch';
 import { AI_PROTOCOL } from 'src/enums/ai';
 import { Logger } from 'src/logger';
 
+const DEFAULT_TIMEOUT_MS = 120_000;
+const DEFAULT_RETRIES = 1;
+const DEFAULT_RETRY_DELAY_MS = 1_000;
+
 export interface AICallOptions {
   protocol: string;
   baseUrl: string;
@@ -12,8 +16,12 @@ export interface AICallOptions {
   system?: string;
   user: string;
   maxTokens?: number;
-  /** 超时，默认 60 秒。模型生成比普通接口慢得多 */
+  /** 单次请求超时，默认 120 秒。中转站首 token 可能很慢，不能按普通接口估 */
   timeoutMs?: number;
+  /** 自动重试次数，默认 1 次；只重试超时、网络错误、408/429/5xx，其他 4xx 不重试 */
+  retries?: number;
+  /** 重试退避基数（毫秒），默认 1000 */
+  retryDelayMs?: number;
 }
 
 export interface AICallResult {
@@ -46,10 +54,23 @@ function hasPath(baseUrl: string, path: string): boolean {
 }
 
 /**
+ * 单次模型请求失败。只有超时/网络错误/限流/服务端故障才允许重试。
+ */
+class AIRequestError extends Error {
+  constructor(
+    message: string,
+    readonly retryable: boolean,
+  ) {
+    super(message);
+    this.name = 'AIRequestError';
+  }
+}
+
+/**
  * 多协议 AI 客户端。
  *
- * 只做两件事：按协议拼报文、把响应统一成 { text }。
- * 不在这里做重试与降级 —— 那是业务层（AiService）的事，混在一起会难测。
+ * 负责按协议拼报文、把响应统一成 { text }，并对瞬态失败做有限重试。
+ * 重试只发生在服务端，浏览器不需要重复发起生成请求。
  */
 @Injectable()
 export class AIClientService {
@@ -133,6 +154,81 @@ export class AIClientService {
     return parts.join('：');
   }
 
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  /** 发一次模型请求，失败时抛出带 retryable 标记的错误 */
+  private async requestOnce({
+    url,
+    headers,
+    body,
+    protocol,
+    model,
+    timeoutMs,
+  }: {
+    url: string;
+    headers: Record<string, string>;
+    body: Record<string, any>;
+    protocol: string;
+    model: string;
+    timeoutMs: number;
+  }): Promise<AICallResult> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      });
+      const text = await res.text();
+      let json: any = null;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        json = text;
+      }
+
+      if (!res.ok) {
+        const message = this.describeHttpError(res.status, json);
+        // 把 key 从日志里抹掉再记 —— 报错体里偶尔会回显请求内容
+        this.logger.error(
+          `AI 调用失败 url=${url} model=${model} ${message}`,
+        );
+        const retryable =
+          res.status === 408 || res.status === 429 || res.status >= 500;
+        throw new AIRequestError(message, retryable);
+      }
+
+      const content = this.extractText(protocol, json);
+      return {
+        text: content,
+        model: json?.model || model,
+        usage: this.extractUsage(protocol, json),
+        raw: json,
+      };
+    } catch (error) {
+      if (error instanceof AIRequestError) {
+        throw error;
+      }
+      if (error?.name === 'AbortError') {
+        throw new AIRequestError(
+          `调用超时（${Math.round(timeoutMs / 1000)} 秒）。模型生成长问卷分析可能较慢，可改用更快的模型或缩短输入。`,
+          true,
+        );
+      }
+      throw new AIRequestError(
+        `调用失败：${error?.message || '网络异常'}`,
+        true,
+      );
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async call(options: AICallOptions): Promise<AICallResult> {
     const baseUrl = normalizeBaseUrl(options.baseUrl);
     if (!baseUrl) {
@@ -142,9 +238,12 @@ export class AIClientService {
       throw new Error('未配置模型名');
     }
 
-    const timeoutMs = options.timeoutMs ?? 60000;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    const retries = Math.max(0, options.retries ?? DEFAULT_RETRIES);
+    const retryDelayMs = Math.max(
+      0,
+      options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS,
+    );
 
     let url: string;
     let headers: Record<string, string>;
@@ -189,50 +288,30 @@ export class AIClientService {
       }
     }
 
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify(body),
-        signal: controller.signal,
-      });
-      const text = await res.text();
-      let json: any = null;
+    for (let attempt = 1; ; attempt += 1) {
       try {
-        json = JSON.parse(text);
-      } catch {
-        json = text;
-      }
-
-      if (!res.ok) {
-        const message = this.describeHttpError(res.status, json);
-        // 把 key 从日志里抹掉再记 —— 报错体里偶尔会回显请求内容
-        this.logger.error(
-          `AI 调用失败 url=${url} model=${options.model} ${message}`,
+        return await this.requestOnce({
+          url,
+          headers,
+          body,
+          protocol: options.protocol,
+          model: options.model,
+          timeoutMs,
+        });
+      } catch (error) {
+        if (
+          !(error instanceof AIRequestError) ||
+          !error.retryable ||
+          attempt > retries
+        ) {
+          throw error;
+        }
+        const delayMs = retryDelayMs * attempt;
+        this.logger.info(
+          `AI 调用失败（第 ${attempt}/${retries + 1} 次），${delayMs}ms 后重试：${error.message}`,
         );
-        throw new Error(message);
+        await this.sleep(delayMs);
       }
-
-      const content = this.extractText(options.protocol, json);
-      return {
-        text: content,
-        model: json?.model || options.model,
-        usage: this.extractUsage(options.protocol, json),
-        raw: json,
-      };
-    } catch (error) {
-      if (error?.name === 'AbortError') {
-        throw new Error(
-          `调用超时（${Math.round(timeoutMs / 1000)} 秒）。模型生成长问卷分析可能较慢，可改用更快的模型或缩短输入。`,
-        );
-      }
-      // 已经是整理过的消息就直接抛，避免套娃
-      if (typeof error?.message === 'string' && error.message.startsWith('HTTP ')) {
-        throw error;
-      }
-      throw new Error(`调用失败：${error?.message || '网络异常'}`);
-    } finally {
-      clearTimeout(timer);
     }
   }
 }

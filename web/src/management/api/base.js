@@ -16,6 +16,20 @@ const instance = axios.create({
   timeout: 10000
 })
 
+// 只有显式传 retry 的请求才会自动重试（目前是 AI 接口），普通请求行为不变。
+// 超时/网络断开/网关临时故障可以重试；4xx 是明确拒绝，重试没有意义。
+const RETRYABLE_ERROR_CODES = ['ECONNABORTED', 'ETIMEDOUT', 'ERR_NETWORK']
+const RETRYABLE_STATUS = [408, 425, 429, 500, 502, 503, 504]
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const isRetryableError = (err) => {
+  if (err?.response) {
+    return RETRYABLE_STATUS.includes(err.response.status)
+  }
+  return RETRYABLE_ERROR_CODES.includes(err?.code)
+}
+
 instance.interceptors.response.use(
   (response) => {
     if (response.status !== 200) {
@@ -42,7 +56,15 @@ instance.interceptors.response.use(
       return res
     }
   },
-  (err) => {
+  async (err) => {
+    const config = err?.config
+    const retryLimit = Number(config?.retry) || 0
+    const retryCount = Number(config?.retryCount) || 0
+    if (config && retryCount < retryLimit && isRetryableError(err)) {
+      config.retryCount = retryCount + 1
+      await sleep(1000 * config.retryCount)
+      return instance.request(config)
+    }
     throw new Error(err)
   }
 )
