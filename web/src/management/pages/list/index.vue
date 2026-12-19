@@ -4,7 +4,7 @@
     <div class="content-wrap">
       <SliderBar :menus="spaceMenus" :activeValue="activeValue" @select="handleMenuSelect" />
       <div class="list-content">
-        <div class="top">
+        <div class="top" v-if="menuType !== MenuType.RecycleBin">
           <h2>
             {{ tableTitle }}
           </h2>
@@ -45,7 +45,7 @@
           :total="surveyTotal"
           @refresh="fetchSurveyList"
           ref="listRef"
-          v-if="groupId"
+          v-if="menuType === MenuType.PersonalGroup && groupId"
         ></BaseList>
         <RecycleBinList
           :loading="loading"
